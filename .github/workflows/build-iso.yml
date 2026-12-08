@@ -25,7 +25,7 @@ jobs:
           docker run --rm --privileged \
             -v "$PWD":/src -v "$PWD/out":/out \
             archlinux:latest \
-            bash -c "pacman -Sy --noconfirm archlinux-keyring && pacman -Syu --noconfirm && pacman -S --noconfirm --needed archiso && cd /src && bash build-iso-local.sh /out"
+            bash -c "pacman-key --init && pacman -Sy --noconfirm archlinux-keyring && pacman -Syu --noconfirm && pacman -S --noconfirm --needed archiso && cd /src && bash build-iso-local.sh /out"
           ls -lh out
 
       - name: Ajouter à la release (si tag)

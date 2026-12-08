@@ -11,5 +11,5 @@ dosfstools
 e2fsprogs
 parted
 iwd
-wireless_regdb
+wireless-regdb
 terminus-font
