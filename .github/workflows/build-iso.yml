@@ -14,34 +14,30 @@ permissions:
 jobs:
   iso:
     runs-on: ubuntu-latest
-    container:
-      image: archlinux:latest
-      options: --privileged        # mkarchiso a besoin des loop devices / mount
     steps:
-      - name: Dépendances (archiso)
-        run: |
-          pacman -Syu --noconfirm
-          pacman -S --noconfirm --needed archiso git
-
       - name: Récupérer le code
         uses: actions/checkout@v4
 
-      - name: Construire l'ISO (même script qu'en local)
+      - name: Construire l'ISO (conteneur Arch privilégié)
         run: |
           set -eux
-          bash build-iso-local.sh /tmp/out
-          ls -lh /tmp/out
+          mkdir -p out
+          docker run --rm --privileged \
+            -v "$PWD":/src -v "$PWD/out":/out \
+            archlinux:latest \
+            bash -c "pacman -Sy --noconfirm archlinux-keyring && pacman -Syu --noconfirm && pacman -S --noconfirm --needed archiso && cd /src && bash build-iso-local.sh /out"
+          ls -lh out
 
       - name: Ajouter à la release (si tag)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: /tmp/out/*.iso
+          files: out/*.iso
 
       - name: Déposer en artefact (lancement manuel)
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: pixelglass-iso
-          path: /tmp/out/*.iso
+          path: out/*.iso
           if-no-files-found: error
