@@ -1,0 +1,21 @@
+# PixelGlass — cava pour l'égaliseur pixel du widget musique (sortie brute)
+[general]
+bars = 14
+framerate = 30
+sleep_timer = 3
+
+[input]
+method = pipewire
+source = auto
+
+[output]
+method = raw
+raw_target = /dev/stdout
+data_format = ascii
+ascii_max_range = 8
+bar_delimiter = 59
+frame_delimiter = 10
+channels = mono
+
+[smoothing]
+noise_reduction = 70

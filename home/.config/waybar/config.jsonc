@@ -1,0 +1,197 @@
+// PixelGlass — barre du haut (façon barre de menus macOS, en pixel art)
+{
+    "layer": "top",
+    "position": "top",
+    "height": 30,
+    "margin-top": 6,
+    "margin-left": 10,
+    "margin-right": 10,
+    "spacing": 2,
+    "reload_style_on_change": true,
+
+    "modules-left":   ["custom/logo", "hyprland/window", "hyprland/workspaces"],
+    "modules-center": ["mpris"],
+    "modules-right":  ["custom/claude", "custom/tablet", "tray", "custom/sky", "bluetooth", "network", "pulseaudio", "battery", "clock", "custom/notif"],
+
+    // ✦ le « menu pomme » maison : clic = menu PixelGlass, clic droit = éteindre…
+    "custom/logo": {
+        "format": "",
+        "tooltip": true,
+        "tooltip-format": "PixelGlass",
+        "on-click": "pixelglass-settings",
+        "on-click-right": "pixelglass-power"
+    },
+
+    "hyprland/window": {
+        "format": "{class}",
+        "max-length": 22,
+        "separate-outputs": true,
+        "icon": false,
+        "rewrite": {
+            "^kitty$": "Terminal",
+            "^[Tt]hunar$": "Fichiers",
+            "^chromium$": "VOID",
+            "^void.*$": "VOID",
+            "^[Pp][Rr][Ii][Ss][Mm]$": "PRISM",
+            "^[Ss]potify$": "Spotify",
+            "^pixelglass-spotify-lite$": "Spotify Lite",
+            "^pixelglass-claude$": "Claude",
+            "^pixelglass-claude-code$": "Claude Code",
+            "^code-oss$": "PixelGlass Code",
+            "^org\\.xfce\\.mousepad$": "Notes",
+            "^btop$": "Moniteur",
+            "^org\\.pulseaudio\\.pavucontrol$": "Son",
+            "^nwg-look$": "Apparence",
+            "^pixelglass-float$": "Réglages",
+            "^firefox$": "Firefox",
+            "^code(-oss)?$": "Code"
+        }
+    },
+
+    "hyprland/workspaces": {
+        "format": "{icon}",
+        "on-click": "activate",
+        "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+        "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
+        "persistent-workspaces": { "*": 4 },
+        "format-icons": {
+            "active":  "",
+            "urgent":  "",
+            "default": "",
+            "empty":   ""
+        }
+    },
+
+    "mpris": {
+        "format": "{player_icon}  {title}",
+        "format-paused": "{status_icon}  <i>{title}</i>",
+        "title-len": 30,
+        "player-icons": { "default": "" },
+        "status-icons": { "paused": "" },
+        "tooltip-format": "{player} · {artist} — {title}",
+        "on-click": "playerctl play-pause",
+        "on-click-right": "pixelglass-music-widget --toggle",
+        "on-click-middle": "pixelglass-spotify",
+        "on-scroll-up": "playerctl next",
+        "on-scroll-down": "playerctl previous"
+    },
+
+    // ✦ Claude : clic = question rapide, clic droit = Claude Code, molette = claude.ai
+    "custom/claude": {
+        "format": "\ue073",
+        "tooltip": true,
+        "tooltip-format": "Claude · clic : question · clic droit : Claude Code · clic molette : claude.ai",
+        "on-click": "pixelglass-ask",
+        "on-click-right": "pixelglass-claude-code",
+        "on-click-middle": "pixelglass-claude"
+    },
+
+    // passer en mode tablette (PC tactiles / 2-en-1)
+    "custom/tablet": {
+        "format": "\ue079",
+        "tooltip-format": "Mode tablette",
+        "on-click": "pixelglass-tablet on"
+    },
+
+    "tray": {
+        "icon-size": 15,
+        "spacing": 8
+    },
+
+    "custom/sky": {
+        "exec": "pixelglass-sky --waybar",
+        "return-type": "json",
+        "format": "{icon}",
+        "format-icons": {
+            "dawn":  "",
+            "day":   "",
+            "dusk":  "",
+            "night": ""
+        },
+        "interval": 300,
+        "signal": 8,
+        "on-click": "pixelglass-sky --next",
+        "on-click-right": "pixelglass-sky --auto"
+    },
+
+    "bluetooth": {
+        "format": "",
+        "format-disabled": "",
+        "format-off": "",
+        "format-connected": "",
+        "tooltip-format": "Bluetooth : {status}",
+        "tooltip-format-connected": "Bluetooth : {device_alias}",
+        "on-click": "blueman-manager"
+    },
+
+    "network": {
+        "format-wifi": "{icon}",
+        "format-ethernet": "",
+        "format-linked": "",
+        "format-disconnected": "",
+        "format-icons": ["", "", "", ""],
+        "tooltip-format-wifi": "{essid} · {signalStrength}%\n{ipaddr}",
+        "tooltip-format-ethernet": "Câble · {ipaddr}",
+        "tooltip-format-disconnected": "Hors ligne",
+        "on-click": "pixelglass-settings wifi"
+    },
+
+    "pulseaudio": {
+        "format": "{icon}",
+        "format-muted": "",
+        "format-icons": { "default": ["", "", ""] },
+        "tooltip-format": "Volume · {volume}%",
+        "scroll-step": 5,
+        "on-click": "pavucontrol",
+        "on-click-right": "pixelglass-osd vol-mute"
+    },
+
+    "battery": {
+        "interval": 30,
+        "states": { "warning": 25, "critical": 12 },
+        "format": "{icon} {capacity}%",
+        "format-charging": " {capacity}%",
+        "format-plugged": " {capacity}%",
+        "format-full": " {capacity}%",
+        "format-icons": ["", "", "", "", ""],
+        "tooltip-format": "{timeTo}"
+    },
+
+    "clock": {
+        "format": "{:%a %d %b  %H:%M}",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "weeks-pos": "",
+            "on-scroll": 1,
+            "format": {
+                "months":   "<span color='#ffd479'><b>{}</b></span>",
+                "weekdays": "<span color='#f2a07b'>{}</span>",
+                "today":    "<span color='#ff7b9c'><b><u>{}</u></b></span>"
+            }
+        },
+        "actions": { "on-scroll-up": "shift_down", "on-scroll-down": "shift_up" },
+        "on-click": "swaync-client -t -sw"
+    },
+
+    // Centre de contrôle (swaync) — la cloche passe en mode « point » s'il y a du nouveau
+    "custom/notif": {
+        "exec": "swaync-client -swb",
+        "return-type": "json",
+        "escape": true,
+        "format": "{icon}",
+        "format-icons": {
+            "notification": "",
+            "none": "",
+            "dnd-notification": "",
+            "dnd-none": "",
+            "inhibited-notification": "",
+            "inhibited-none": "",
+            "dnd-inhibited-notification": "",
+            "dnd-inhibited-none": ""
+        },
+        "tooltip": false,
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw"
+    }
+}

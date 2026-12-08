@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# PixelGlass — mini « Réglages » (SUPER+, ou clic sur ✦)
+#   pixelglass-settings wifi   → ouvre direct le Wi-Fi
+float_term() { setsid -f kitty --class pixelglass-float -o remember_window_size=no \
+               -o initial_window_width=96c -o initial_window_height=28c -e "$@" >/dev/null 2>&1; }
+
+wifi() {
+    if command -v nmtui >/dev/null; then float_term nmtui-connect
+    else setsid -f nm-connection-editor >/dev/null 2>&1; fi
+}
+
+[ "$1" = "wifi" ] && { wifi; exit 0; }
+if pgrep -x rofi >/dev/null; then pkill -x rofi; exit 0; fi
+
+ico() { printf "<span font_family='PixelGlass Icons'>%s</span>  %s" "$1" "$2"; }
+
+items=(
+    "$(ico $'' 'Wi-Fi')"
+    "$(ico $'' 'Son')"
+    "$(ico $'' 'Bluetooth')"
+    "$(ico $'' 'Ambiance du ciel')"
+    "$(ico $'\ue050' 'Widget musique (afficher / masquer)')"
+    "$(ico $'' 'Apparence (GTK)')"
+    "$(ico $'' 'Raccourcis clavier')"
+    "$(ico $'' 'Infos système')"
+    "$(ico $'' 'Mettre à jour le système')"
+    "$(ico $'' 'Ouvrir la config')"
+)
+choice=$(printf '%s\n' "${items[@]}" | rofi -dmenu -i -markup-rows -no-custom -theme menu -p "" -format i)
+
+case "$choice" in
+    0) wifi ;;
+    1) setsid -f pavucontrol >/dev/null 2>&1 ;;
+    2) setsid -f blueman-manager >/dev/null 2>&1 ;;
+    3) sky=$(printf '%s\n' "Aube" "Jour" "Crépuscule" "Nuit" "Automatique (suit l'heure)" \
+            | rofi -dmenu -i -no-custom -theme menu -p "" -format i)
+       case "$sky" in 0) pixelglass-sky --set dawn;; 1) pixelglass-sky --set day;;
+                      2) pixelglass-sky --set dusk;; 3) pixelglass-sky --set night;; 4) pixelglass-sky --auto;; esac ;;
+    4) setsid -f pixelglass-music-widget --toggle >/dev/null 2>&1 ;;
+    5) setsid -f nwg-look >/dev/null 2>&1 ;;
+    6) rofi -dmenu -no-custom -theme clip -p $'' < "$HOME/.local/share/pixelglass/raccourcis.txt" >/dev/null ;;
+    7) float_term sh -c 'fastfetch; printf "\n  Entrée pour fermer…"; read -r _' ;;
+    8) float_term sh -c 'sudo pacman -Syu; printf "\n  Terminé ✦ Entrée pour fermer…"; read -r _' ;;
+    9) setsid -f thunar "$HOME/.config/hypr" >/dev/null 2>&1 ;;
+esac

@@ -1,0 +1,9 @@
+# PixelGlass — tes préférences (lu par les scripts pixelglass-*)
+# Dock qui se cache tout seul (1) ou toujours visible (0)
+PIXELGLASS_DOCK_AUTOHIDE=0
+# Page d accueil de VOID lite (vide = nouvel onglet pixel PixelGlass)
+VOID_HOME=""
+# Widget musique : bottom-left, bottom-right, top-left, top-right
+MUSIC_WIDGET_POS="bottom-left"
+# Couleurs de Spotify : dusk, night ou day
+SPOTIFY_SCHEME="dusk"

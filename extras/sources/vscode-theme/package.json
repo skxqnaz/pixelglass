@@ -1,0 +1,17 @@
+{
+  "name": "pixelglass-theme",
+  "displayName": "PixelGlass",
+  "description": "Le thème de l'OS PixelGlass : crépuscule pixel, verre et pêche.",
+  "version": "1.0.0",
+  "publisher": "pixelglass",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/skxqnaz/pixelglass" },
+  "engines": { "vscode": "^1.70.0" },
+  "categories": ["Themes"],
+  "icon": "icon.png",
+  "contributes": {
+    "themes": [
+      { "label": "PixelGlass", "uiTheme": "vs-dark", "path": "./themes/pixelglass-color-theme.json" }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+# À mettre dans le dépôt PRISM : .github/workflows/build-linux.yml
+# À chaque tag « v* » poussé (ex. git tag v1.1.0 && git push --tags), GitHub construit
+# PRISM pour Linux (AppImage) et l'ajoute à la release. pixelglass-get-prism le récupère ensuite.
+#
+# Prérequis dans package.json de PRISM : electron-builder en devDependency
+# (déjà le cas si tu fais ton setup Windows avec electron-builder).
+name: Build Linux (AppImage)
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  appimage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Build AppImage
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npx electron-builder --linux AppImage --x64 --publish never \
+            -c.linux.category=AudioVideo \
+            -c.linux.executableName=prism \
+            -c.artifactName='PRISM-${version}-linux-x64.${ext}'
+
+      - name: Ajouter à la release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.AppImage
+
+      - name: Artefact (lancement manuel)
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRISM-linux
+          path: dist/*.AppImage

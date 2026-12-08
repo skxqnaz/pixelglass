@@ -1,0 +1,49 @@
+PixelGlass — Fabriquer l'ISO tout-en-un, sur Windows, SANS GitHub
+=================================================================
+
+But : obtenir UNE seule ISO PixelGlass. Tu la graves, tu bootes, l'installateur
+démarre tout seul (à la Windows). Pas de repo, pas de 2e clé.
+
+Comme fabriquer une ISO demande du Linux, on utilise Docker (un "mini-Linux"
+jetable qui tourne sur ton Windows). Une seule fois à installer.
+
+--------------------------------------------------------------------
+ÉTAPE 0 — installer Docker Desktop (une fois)
+--------------------------------------------------------------------
+  1. Télécharge : https://www.docker.com/products/docker-desktop/
+  2. Installe (Next, Next...). Redémarre si demandé.
+  3. Lance "Docker Desktop". Attends que l'icône baleine en bas soit "running"
+     (vert). S'il demande d'activer WSL2, accepte.
+
+--------------------------------------------------------------------
+ÉTAPE 1 — construire l'ISO
+--------------------------------------------------------------------
+  1. Décompresse CE zip en entier dans un dossier (garde tout ensemble :
+     le .bat ET le dossier "pixelglass").
+  2. Double-clique :  Construire-ISO-PixelGlass.bat
+  3. Laisse mouliner (10-20 min la 1ère fois : ça télécharge Arch puis build).
+  4. À la fin, l'ISO est dans le sous-dossier  out\  :
+        out\pixelglass-AAAA.MM.JJ-x86_64.iso
+
+--------------------------------------------------------------------
+ÉTAPE 2 — graver + installer
+--------------------------------------------------------------------
+  1. Grave l'ISO avec Rufus (https://rufus.ie), en MODE DD, sur une clé USB
+     (>= 4 Go, elle sera effacée).
+  2. Redémarre, boote sur la clé (menu de boot : souvent F12 / F9 / Échap).
+  3. L'installateur PixelGlass démarre tout seul. Clavier AZERTY.
+     Choisis l'option 2 (Dual-boot) pour l'installer à côté de Windows.
+
+  (Pour le dual-boot : réduis d'abord ta partition Windows depuis Windows
+   — Gestion des disques → Réduire — pour laisser ≥ 30 Go non alloués. Ou utilise
+   l'assistant "Installer-PixelGlass-DualBoot.bat" qui le fait pour toi.)
+
+--------------------------------------------------------------------
+SI ÇA COINCE
+--------------------------------------------------------------------
+  - "Docker n'est pas installe" / "ne repond pas" : ouvre Docker Desktop, attends
+    qu'il soit vert, relance le .bat.
+  - Erreur qui parle de "loop" ou "mount" : note le message et envoie-le moi,
+    c'est un réglage Docker rapide.
+  - Internet obligatoire pendant le build (il télécharge Arch + les paquets).
+  - Teste l'ISO en VirtualBox avant un vrai PC si tu veux être tranquille.

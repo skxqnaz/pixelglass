@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Demander à Claude
+Comment=Une question rapide à Claude
+Exec=pixelglass-ask
+Icon=pixelglass-claude
+Terminal=false
+Categories=Utility;
+Keywords=claude;question;ia;

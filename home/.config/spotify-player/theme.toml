@@ -1,0 +1,42 @@
+[[themes]]
+name = "pixelglass"
+[themes.palette]
+background = "#140f26"
+foreground = "#fff6ea"
+black = "#2a2150"
+red = "#ff7b9c"
+green = "#9df2c5"
+yellow = "#ffd479"
+blue = "#6bc8ff"
+magenta = "#a98bff"
+cyan = "#7fe3e0"
+white = "#e9dfd2"
+bright_black = "#5b4a86"
+bright_red = "#ff9fb6"
+bright_green = "#b9f7d6"
+bright_yellow = "#ffe3a3"
+bright_blue = "#9cdcff"
+bright_magenta = "#c6b2ff"
+bright_cyan = "#a8efed"
+bright_white = "#fff6ea"
+[themes.component_style]
+block_title = { fg = "#f2a07b", modifiers = ["Bold"] }
+border = { fg = "#5b4a86" }
+playback_status = { fg = "#ff7b9c", modifiers = ["Bold"] }
+playback_track = { fg = "#fff6ea", modifiers = ["Bold"] }
+playback_artists = { fg = "#f2a07b" }
+playback_album = { fg = "#c9bccf" }
+playback_genres = { fg = "#a98bff" }
+playback_metadata = { fg = "#8a7a9a" }
+playback_progress_bar = { fg = "#f2a07b", bg = "#2a2150" }
+playback_progress_bar_unfilled = { fg = "#2a2150" }
+current_playing = { fg = "#ff7b9c", modifiers = ["Bold"] }
+selection = { bg = "#3a2f60", fg = "#fff6ea", modifiers = ["Bold"] }
+table_header = { fg = "#ffd479", modifiers = ["Bold"] }
+secondary_row = { bg = "#1b1530" }
+like = { fg = "#ff7b9c", modifiers = ["Bold"] }
+lyrics_played = { fg = "#8a7a9a" }
+lyrics_playing = { fg = "#ffd479", modifiers = ["Bold"] }
+page_desc = { fg = "#a98bff" }
+playlist_desc = { fg = "#c9bccf" }
+visualization = { low = "#a98bff", mid = "#ff7b9c", high = "#ffd479" }

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# PixelGlass — rotation de l'écran (et du tactile)
+#   pixelglass-rotate normal|left|right|inverted   tourne maintenant
+#   pixelglass-rotate lock|unlock|toggle-lock      verrouille la rotation auto
+#   pixelglass-rotate --daemon                     rotation auto (accéléromètre, en mode tablette)
+STATE="$HOME/.local/state/pixelglass"
+mkdir -p "$STATE"
+
+output() {
+    hyprctl monitors -j 2>/dev/null | jq -r '([.[] | select(.name | test("^eDP|^DSI|^LVDS"))][0] // .[0]).name'
+}
+
+apply() {  # $1 = transform 0..3
+    local t="$1" out; out=$(output)
+    [ -z "$out" ] && return 1
+    [ "$(cat "$STATE/rotation" 2>/dev/null)" = "$t" ] && return 0
+    echo "$t" > "$STATE/rotation"; echo "$out" > "$STATE/rotation-output"
+    hyprctl reload >/dev/null 2>&1
+    # la barre et le dock se recalent sur la nouvelle taille
+    sleep 0.4; pkill -SIGUSR2 waybar 2>/dev/null; "$HOME/.local/bin/pixelglass-dock"
+    pgrep -x wvkbd-mobintl >/dev/null && { "$HOME/.local/bin/pixelglass-keyboard" stop; "$HOME/.local/bin/pixelglass-keyboard" start; }
+}
+
+case "$1" in
+    normal) apply 0 ;; left) apply 1 ;; inverted) apply 2 ;; right) apply 3 ;;
+    lock) touch "$STATE/rotation-lock" ;;
+    unlock) rm -f "$STATE/rotation-lock" ;;
+    toggle-lock)
+        if [ -f "$STATE/rotation-lock" ]; then rm -f "$STATE/rotation-lock"; m="Rotation auto activée"
+        else touch "$STATE/rotation-lock"; m="Rotation verrouillée"; fi
+        notify-send -a PixelGlass -h string:x-canonical-private-synchronous:pixelglass-rotate "$m ✦" ;;
+    --daemon)
+        command -v monitor-sensor >/dev/null || exit 0
+        exec 9>"${XDG_RUNTIME_DIR:-/tmp}/pixelglass-rotate.lock"; flock -n 9 || exit 0
+        monitor-sensor 2>/dev/null 9>&- | while read -r line; do
+            case "$line" in *"orientation changed:"*|*"orientation:"*) ;; *) continue ;; esac
+            [ "$(cat "$STATE/tablet-mode" 2>/dev/null)" = on ] || continue
+            [ -f "$STATE/rotation-lock" ] && continue
+            case "$line" in
+                *normal*)    apply 0 ;;
+                *left-up*)   apply 1 ;;
+                *bottom-up*) apply 2 ;;
+                *right-up*)  apply 3 ;;
+            esac
+        done ;;
+    *) sed -n '2,5p' "$0" | sed 's/^# //' ;;
+esac

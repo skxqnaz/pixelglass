@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# PixelGlass — historique du presse-papiers (SUPER+V)
+if pgrep -x rofi >/dev/null; then pkill -x rofi; exit 0; fi
+sel=$(cliphist list | rofi -dmenu -i -theme clip -p $'' -display-columns 2 -display-column-separator '\t')
+[ -n "$sel" ] && printf '%s' "$sel" | cliphist decode | wl-copy

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# PixelGlass — menu Éteindre / Redémarrer… (SUPER+Échap ou clic droit sur ✦)
+if pgrep -x rofi >/dev/null; then pkill -x rofi; exit 0; fi
+
+ico() { printf "<span font_family='PixelGlass Icons'>%s</span>  %s" "$1" "$2"; }
+
+choice=$(printf '%s\n' \
+    "$(ico $'' 'Verrouiller')" \
+    "$(ico $'' 'Mettre en veille')" \
+    "$(ico $'' 'Se déconnecter')" \
+    "$(ico $'' 'Redémarrer')" \
+    "$(ico $'' 'Éteindre')" \
+    | rofi -dmenu -i -markup-rows -no-custom -theme menu -p "" -format i)
+
+case "$choice" in
+    0) loginctl lock-session ;;
+    1) loginctl lock-session; sleep 0.6; systemctl suspend ;;
+    2) if command -v hyprshutdown >/dev/null; then hyprshutdown; else hyprctl dispatch 'hl.dsp.exit()'; fi ;;
+    3) systemctl reboot ;;
+    4) systemctl poweroff ;;
+esac

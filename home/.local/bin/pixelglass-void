@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# PixelGlass — lance VOID.
+# 1) si une vraie version Linux de VOID est installée (commande « void » ou ~/.local/share/pixelglass/apps/VOID*.AppImage), on l'utilise ;
+# 2) sinon « VOID lite » : Chromium allégé, profil séparé, édition PixelGlass (nouvel onglet pixel + thème).
+# Page d'accueil perso possible dans ~/.config/pixelglass/env : VOID_HOME="https://…" (vide = nouvel onglet pixel)
+[ -f "$HOME/.config/pixelglass/env" ] && . "$HOME/.config/pixelglass/env"
+APPS="$HOME/.local/share/pixelglass/apps"
+
+if command -v void-browser >/dev/null; then exec void-browser "$@"; fi
+for f in "$APPS"/VOID*.AppImage "$APPS"/void*.AppImage; do
+    [ -x "$f" ] && exec "$f" "$@"
+done
+
+PROFILE="$HOME/.local/share/void-lite"
+# édition PixelGlass : thème de couleurs + nouvel onglet pixel animé
+EXT="$HOME/.local/share/pixelglass/void/theme,$HOME/.local/share/pixelglass/void/newtab"
+for b in chromium google-chrome-stable brave; do
+    if command -v "$b" >/dev/null; then
+        if [ $# -eq 0 ] && [ -n "${VOID_HOME:-}" ]; then set -- "$VOID_HOME"; fi
+        exec "$b" --user-data-dir="$PROFILE" --class=void --name=void \
+            --load-extension="$EXT" \
+            --ozone-platform-hint=auto --enable-wayland-ime --wayland-text-input-version=3 \
+            --enable-features=TouchpadOverscrollHistoryNavigation \
+            --disable-features=MediaRouter,OptimizationHints,InterestFeedContentSuggestions \
+            --no-default-browser-check --no-first-run --disable-background-networking \
+            --renderer-process-limit=4 \
+            "$@"
+    fi
+done
+exec xdg-open "${1:-https://www.google.com}"

@@ -1,0 +1,451 @@
+#!/usr/bin/env python3
+"""PixelGlass — widget « En cours de lecture » posé sur le bureau.
+
+Pochette pixelisée, titre / artiste, barre de progression en blocs,
+égaliseur pixel (vrai son via cava si installé) et boutons ◀◀ ▶ ▶▶.
+Marche avec Spotify, spotify_player, PRISM, VOID… (tout ce qui parle MPRIS).
+
+    pixelglass-music-widget            lance (une seule instance)
+    pixelglass-music-widget --toggle   affiche / masque
+    pixelglass-music-widget --quit     ferme
+"""
+import hashlib
+import os
+import random
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import urllib.request
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("GtkLayerShell", "0.1")
+gi.require_version("Playerctl", "2.0")
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import GdkPixbuf, GLib, Gtk, GtkLayerShell, Playerctl  # noqa: E402
+
+RUN = os.environ.get("XDG_RUNTIME_DIR", tempfile.gettempdir())
+PIDFILE = os.path.join(RUN, "pixelglass-music-widget.pid")
+CACHE = os.path.join(os.path.expanduser("~/.cache"), "pixelglass", "covers")
+CFG = os.path.expanduser("~/.config/pixelglass/env")
+os.makedirs(CACHE, exist_ok=True)
+
+ART = 88          # taille de la pochette à l'écran
+ART_PIXELS = 22   # « résolution » pixel de la pochette (4 px écran par pixel)
+BARS = 14         # barres de l'égaliseur
+LEVELS = 8        # hauteur max (blocs)
+CELLS = 24        # blocs de la barre de progression
+
+G_PREV, G_PLAY, G_PAUSE, G_NEXT, G_NOTE = "", "", "", "", ""
+
+
+def read_env():
+    env = {}
+    try:
+        for line in open(CFG):
+            line = line.strip()
+            if "=" in line and not line.startswith("#"):
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip().strip('"')
+    except OSError:
+        pass
+    return env
+
+
+# ------------------------------------------------------------------ instance unique / commandes
+def other_pid():
+    try:
+        pid = int(open(PIDFILE).read().strip())
+        os.kill(pid, 0)
+        return pid
+    except (OSError, ValueError):
+        return None
+
+
+if len(sys.argv) > 1:
+    pid = other_pid()
+    if sys.argv[1] == "--toggle":
+        if pid:
+            os.kill(pid, signal.SIGUSR1)
+            sys.exit(0)
+    elif sys.argv[1] == "--quit":
+        if pid:
+            os.kill(pid, signal.SIGTERM)
+        sys.exit(0)
+elif other_pid():
+    sys.exit(0)
+
+with open(PIDFILE, "w") as f:
+    f.write(str(os.getpid()))
+
+CSS = b"""
+* { font-family: "Departure Mono", "PixelGlass Icons", monospace; font-size: 11px; }
+window { background: transparent; }
+#card {
+    background-color: rgba(20, 15, 38, 0.42);
+    border: 1px solid rgba(255, 246, 234, 0.18);
+    border-top-color: rgba(255, 246, 234, 0.36);
+    border-radius: 20px;
+    padding: 12px;
+}
+#title  { color: #fff6ea; font-weight: bold; }
+#artist { color: rgba(255, 246, 234, 0.72); }
+#player { color: #f2a07b; }
+#time   { color: rgba(255, 246, 234, 0.55); }
+#art-frame {
+    border-radius: 10px;
+    border: 1px solid rgba(255, 246, 234, 0.20);
+    background-color: rgba(255, 246, 234, 0.06);
+}
+button {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: #fff6ea;
+    padding: 2px 8px;
+    border-radius: 9px;
+    transition: background-color 140ms ease;
+}
+button label { font-size: 22px; }
+button:hover { background-color: rgba(255, 246, 234, 0.14); }
+#play { background-color: rgba(242, 160, 123, 0.90); color: #140f26; }
+#play:hover { background-color: #ffd479; }
+"""
+
+
+class Widget(Gtk.Window):
+    def __init__(self):
+        super().__init__()
+        env = read_env()
+        self.set_title("pixelglass-music-widget")
+        GtkLayerShell.init_for_window(self)
+        GtkLayerShell.set_namespace(self, "pixelglass-widget")
+        GtkLayerShell.set_layer(self, GtkLayerShell.Layer.BOTTOM)   # posé sur le bureau, sous les fenêtres
+        pos = env.get("MUSIC_WIDGET_POS", "bottom-left")
+        edges = {
+            "top-left": ("TOP", "LEFT"), "top-right": ("TOP", "RIGHT"),
+            "bottom-left": ("BOTTOM", "LEFT"), "bottom-right": ("BOTTOM", "RIGHT"),
+        }.get(pos, ("BOTTOM", "LEFT"))
+        for e in edges:
+            GtkLayerShell.set_anchor(self, getattr(GtkLayerShell.Edge, e), True)
+        GtkLayerShell.set_margin(self, GtkLayerShell.Edge.TOP, 52)
+        GtkLayerShell.set_margin(self, GtkLayerShell.Edge.BOTTOM, 100)
+        GtkLayerShell.set_margin(self, GtkLayerShell.Edge.LEFT, 24)
+        GtkLayerShell.set_margin(self, GtkLayerShell.Edge.RIGHT, 24)
+        GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.NONE)
+
+        screen = self.get_screen()
+        visual = screen.get_rgba_visual()
+        if visual:
+            self.set_visual(visual)
+        self.set_app_paintable(True)
+        prov = Gtk.CssProvider()
+        prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(screen, prov, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+
+        card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14, name="card")
+        self.add(card)
+
+        # pochette pixelisée
+        frame = Gtk.EventBox(name="art-frame")
+        self.art = Gtk.Image()
+        self.art.set_size_request(ART, ART)
+        frame.set_valign(Gtk.Align.CENTER)
+        frame.add(self.art)
+        frame.connect("button-press-event", lambda *_: self.raise_player())
+        card.pack_start(frame, False, False, 0)
+
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        card.pack_start(right, True, True, 0)
+        self.player_lbl = Gtk.Label(xalign=0, name="player")
+        self.title = Gtk.Label(xalign=0, name="title")
+        self.artist = Gtk.Label(xalign=0, name="artist")
+        for lbl, n in ((self.title, 26), (self.artist, 30)):
+            lbl.set_max_width_chars(n)
+            lbl.set_width_chars(n)
+            lbl.set_ellipsize(3)  # END
+        right.pack_start(self.player_lbl, False, False, 0)
+        right.pack_start(self.title, False, False, 0)
+        right.pack_start(self.artist, False, False, 0)
+
+        # égaliseur pixel
+        self.eq = Gtk.DrawingArea()
+        self.eq.set_size_request(BARS * 9, LEVELS * 3 + 2)
+        self.eq.connect("draw", self.draw_eq)
+        right.pack_start(self.eq, False, False, 2)
+
+        # progression en blocs
+        prog = Gtk.Box(spacing=8)
+        self.bar = Gtk.DrawingArea()
+        self.bar.set_size_request(CELLS * 7, 8)
+        self.bar.connect("draw", self.draw_bar)
+        self.time = Gtk.Label(name="time")
+        prog.pack_start(self.bar, False, False, 0)
+        prog.pack_start(self.time, False, False, 0)
+        right.pack_start(prog, False, False, 0)
+
+        # boutons
+        btns = Gtk.Box(spacing=6)
+        self.b_prev = self.mk_btn(G_PREV, lambda *_: self.call("previous"))
+        self.b_play = self.mk_btn(G_PLAY, lambda *_: self.call("play_pause"), name="play")
+        self.b_next = self.mk_btn(G_NEXT, lambda *_: self.call("next"))
+        for b in (self.b_prev, self.b_play, self.b_next):
+            btns.pack_start(b, False, False, 0)
+        right.pack_start(btns, False, False, 2)
+
+        self.accent = (0.95, 0.63, 0.48)
+        self.levels = [0] * BARS
+        self.cava_levels = None
+        self.progress = 0.0
+        self.player = None
+        self.art_url = None
+        self.playing = False
+
+        self.user_hidden = False
+        self.manager = Playerctl.PlayerManager()
+        self.manager.connect("name-appeared", self.on_name_appeared)
+        self.manager.connect("player-vanished", self.on_player_vanished)
+        for name in self.manager.props.player_names:
+            self.on_name_appeared(self.manager, name)
+
+        GLib.timeout_add(500, self.tick_progress)
+        GLib.timeout_add(90, self.tick_eq)
+        self.start_cava()
+        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.toggle)
+        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, self.quit)
+        self.user_hidden = False
+        self.connect("destroy", self.quit)
+        self.refresh()
+
+    # ---------------------------------------------------------- utilitaires
+    def mk_btn(self, glyph, cb, name=None):
+        b = Gtk.Button(label=glyph)
+        if name:
+            b.set_name(name)
+        b.set_relief(Gtk.ReliefStyle.NONE)
+        b.connect("clicked", cb)
+        return b
+
+    def call(self, what):
+        if self.player:
+            try:
+                getattr(self.player, what)()
+            except GLib.Error:
+                pass
+
+    def raise_player(self):
+        name = self.player.props.player_name if self.player else ""
+        cmd = {"spotify": "pixelglass-spotify", "spotify_player": "pixelglass-spotify-lite"}.get(name)
+        if cmd:
+            subprocess.Popen([cmd], start_new_session=True)
+        return True
+
+    def toggle(self, *_):
+        self.user_hidden = not self.user_hidden
+        self.refresh()
+        return True
+
+    def quit(self, *_):
+        try:
+            os.remove(PIDFILE)
+        except OSError:
+            pass
+        if getattr(self, "cava", None):
+            self.cava.terminate()
+        Gtk.main_quit()
+        return False
+
+    # ---------------------------------------------------------- lecteurs MPRIS
+    def on_name_appeared(self, manager, name):
+        try:
+            p = Playerctl.Player.new_from_name(name)
+        except GLib.Error:
+            return
+        p.connect("metadata", lambda *_: self.refresh())
+        p.connect("playback-status", lambda *_: self.refresh())
+        manager.manage_player(p)
+        # priorité à Spotify / spotify_player
+        if self.player is None or name.name in ("spotify", "spotify_player"):
+            self.player = p
+        self.refresh()
+
+    def on_player_vanished(self, manager, player):
+        if player == self.player:
+            players = manager.props.players
+            self.player = players[0] if players else None
+        self.refresh()
+
+    def refresh(self):
+        p = self.player
+        if p is None or self.user_hidden:
+            self.hide()
+            return
+        try:
+            title = p.get_title() or "—"
+            artist = p.get_artist() or ""
+            status = p.props.playback_status
+            url = p.print_metadata_prop("mpris:artUrl")
+        except GLib.Error:
+            self.hide()
+            return
+        self.playing = status == Playerctl.PlaybackStatus.PLAYING
+        names = {"spotify": "Spotify", "spotify_player": "Spotify Lite", "chromium": "VOID", "prism": "PRISM"}
+        self.player_lbl.set_text(f"{G_NOTE}  " + names.get(p.props.player_name, p.props.player_name.capitalize()))
+        self.title.set_text(title)
+        self.artist.set_text(artist)
+        self.b_play.set_label(G_PAUSE if self.playing else G_PLAY)
+        if url != self.art_url:
+            self.art_url = url
+            self.load_art(url)
+        self.show_all()
+
+    # ---------------------------------------------------------- pochette pixel
+    def load_art(self, url):
+        if not url:
+            self.set_placeholder()
+            return
+
+        def work():
+            path = None
+            try:
+                if url.startswith("file://"):
+                    path = urllib.request.url2pathname(url[7:])
+                else:
+                    path = os.path.join(CACHE, hashlib.sha1(url.encode()).hexdigest() + ".img")
+                    if not os.path.exists(path):
+                        url_fixed = url.replace("open.spotify.com/image", "i.scdn.co/image")
+                        with urllib.request.urlopen(url_fixed, timeout=8) as r, open(path + ".part", "wb") as f:
+                            f.write(r.read())
+                        os.replace(path + ".part", path)
+            except Exception:
+                path = None
+            GLib.idle_add(self.apply_art, path, url)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def apply_art(self, path, url):
+        if url != self.art_url:
+            return False
+        try:
+            src = GdkPixbuf.Pixbuf.new_from_file(path)
+        except Exception:
+            self.set_placeholder()
+            return False
+        # recadrage carré, réduction lissée puis agrandissement « plus proche voisin » = pixel art
+        w, h = src.get_width(), src.get_height()
+        s = min(w, h)
+        sq = src.new_subpixbuf((w - s) // 2, (h - s) // 2, s, s)
+        small = sq.scale_simple(ART_PIXELS, ART_PIXELS, GdkPixbuf.InterpType.HYPER)
+        big = small.scale_simple(ART, ART, GdkPixbuf.InterpType.NEAREST)
+        self.art.set_from_pixbuf(big)
+        # couleur d'accent = moyenne de la pochette, éclaircie
+        px = small.get_pixels()
+        n = small.get_n_channels()
+        rs = small.get_rowstride()
+        r = g = b = 0
+        cnt = 0
+        for y in range(0, ART_PIXELS, 2):
+            for x in range(0, ART_PIXELS, 2):
+                i = y * rs + x * n
+                r += px[i]; g += px[i + 1]; b += px[i + 2]; cnt += 1
+        r, g, b = (r / cnt / 255, g / cnt / 255, b / cnt / 255)
+        mx = max(r, g, b, 0.01)
+        k = 0.85 / mx if mx < 0.85 else 1
+        self.accent = (min(1, r * k + 0.08), min(1, g * k + 0.08), min(1, b * k + 0.08))
+        return False
+
+    def set_placeholder(self):
+        pb = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, True, 8, ART, ART)
+        pb.fill(0xfff6ea18)
+        self.art.set_from_pixbuf(pb)
+
+    # ---------------------------------------------------------- progression
+    def tick_progress(self):
+        p = self.player
+        if p is not None and self.get_visible():
+            try:
+                pos = p.get_position() / 1e6
+                length = int(p.print_metadata_prop("mpris:length") or 0) / 1e6
+            except (GLib.Error, ValueError, TypeError):
+                pos, length = 0, 0
+            self.progress = pos / length if length > 0 else 0
+            fmt = lambda t: f"{int(t // 60)}:{int(t % 60):02d}"
+            self.time.set_text(f"{fmt(pos)} / {fmt(length)}" if length else fmt(pos))
+            self.bar.queue_draw()
+        return True
+
+    def draw_bar(self, area, cr):
+        filled = int(round(self.progress * CELLS))
+        a = self.accent
+        for i in range(CELLS):
+            if i < filled:
+                cr.set_source_rgba(a[0], a[1], a[2], 1)
+            else:
+                cr.set_source_rgba(1, 0.96, 0.92, 0.16)
+            cr.rectangle(i * 7, 1, 5, 6)
+            cr.fill()
+        return False
+
+    # ---------------------------------------------------------- égaliseur
+    def start_cava(self):
+        self.cava = None
+        cfg = os.path.expanduser("~/.config/cava/pixelglass")
+        try:
+            self.cava = subprocess.Popen(["cava", "-p", cfg], stdout=subprocess.PIPE,
+                                         stderr=subprocess.DEVNULL, bufsize=0)
+        except OSError:
+            return
+        ch = GLib.IOChannel.unix_new(self.cava.stdout.fileno())
+        ch.set_flags(GLib.IOFlags.NONBLOCK)
+        GLib.io_add_watch(ch, GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, self.read_cava)
+
+    def read_cava(self, ch, cond):
+        if cond & GLib.IOCondition.HUP:
+            self.cava_levels = None
+            return False
+        try:
+            data = os.read(self.cava.stdout.fileno(), 4096).decode(errors="ignore")
+        except OSError:
+            return True
+        lines = [l for l in data.strip().split("\n") if l]
+        if lines:
+            vals = [int(v) for v in lines[-1].strip(";").split(";") if v.isdigit()]
+            if len(vals) >= BARS:
+                self.cava_levels = vals[:BARS]
+        return True
+
+    def tick_eq(self):
+        if not self.get_visible():
+            return True
+        if self.cava_levels is not None and self.playing:
+            target = self.cava_levels
+        elif self.playing:
+            target = [max(1, min(LEVELS, int(random.gauss(4, 2)))) for _ in range(BARS)]
+        else:
+            target = [0] * BARS
+        self.levels = [t if t > l else max(0, l - 1) for l, t in zip(self.levels, target)]
+        self.eq.queue_draw()
+        return True
+
+    def draw_eq(self, area, cr):
+        a = self.accent
+        for i, lv in enumerate(self.levels):
+            for j in range(LEVELS):
+                y = (LEVELS - 1 - j) * 3
+                if j < lv:
+                    t = j / LEVELS
+                    cr.set_source_rgba(a[0] + (1 - a[0]) * t * 0.6, a[1] + (0.48 - a[1]) * t * 0.6,
+                                       a[2] + (0.61 - a[2]) * t * 0.6, 0.95)
+                else:
+                    cr.set_source_rgba(1, 0.96, 0.92, 0.07)
+                cr.rectangle(i * 9, y, 7, 2)
+                cr.fill()
+        return False
+
+
+if __name__ == "__main__":
+    w = Widget()
+    Gtk.main()

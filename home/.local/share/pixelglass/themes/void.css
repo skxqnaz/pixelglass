@@ -1,0 +1,63 @@
+/* ✦ VOID · édition PixelGlass — chargé seulement sur l'OS PixelGlass
+   (par pixelglass-theme.js, voir extras/apps-pixelglass). Variables + règles génériques :
+   à ajuster aux classes exactes de VOID si besoin. */
+:root {
+  --pg-cream: #fff6ea; --pg-peach: #f2a07b; --pg-pink: #ff7b9c; --pg-gold: #ffd479; --pg-lilac: #a98bff;
+  --pg-ink: #140f26; --pg-bg: #1b1530; --pg-panel: rgba(20, 15, 38, .55); --pg-line: rgba(255, 246, 234, .16);
+  --pg-accent: var(--pg-peach);
+  --pg-pixel: "Departure Mono", "PixelGlass Icons", monospace;
+  --pg-radius: 14px;
+}
+html.pixelglass[data-sky="night"] { --pg-accent: var(--pg-lilac); --pg-bg: #0e1030; }
+html.pixelglass[data-sky="day"]   { --pg-accent: #e0703f; }
+html.pixelglass[data-sky="dawn"]  { --pg-accent: var(--pg-pink); }
+
+html.pixelglass body { background: var(--pg-bg) !important; color: var(--pg-cream) !important; }
+
+/* titres, temps, boutons : typo pixel */
+html.pixelglass h1, html.pixelglass h2, html.pixelglass h3,
+html.pixelglass button, html.pixelglass [class*="time"], html.pixelglass [class*="title"],
+html.pixelglass [class*="duration"], html.pixelglass [class*="badge"] {
+  font-family: var(--pg-pixel) !important; letter-spacing: 0 !important;
+}
+
+/* panneaux / barres de contrôle en verre */
+html.pixelglass [class*="control"], html.pixelglass [class*="toolbar"], html.pixelglass [class*="sidebar"],
+html.pixelglass [class*="panel"], html.pixelglass [class*="menu"], html.pixelglass [class*="playlist"] {
+  background-color: var(--pg-panel) !important;
+  backdrop-filter: blur(18px) saturate(1.2);
+  border-color: var(--pg-line) !important;
+  border-radius: var(--pg-radius);
+}
+
+/* boutons */
+html.pixelglass button { border-radius: 12px !important; transition: background-color .15s, transform .15s; }
+html.pixelglass button:hover { background-color: rgba(255, 246, 234, .12) !important; }
+html.pixelglass button:active { transform: translate(1px, 1px); }
+html.pixelglass button[class*="play"], html.pixelglass button[class*="primary"] {
+  background-color: var(--pg-accent) !important; color: var(--pg-ink) !important;
+  box-shadow: 3px 3px 0 rgba(20, 15, 38, .5) !important;
+}
+
+/* barres de progression et de volume : blocs + curseur carré */
+html.pixelglass input[type="range"] { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 0;
+  background: repeating-linear-gradient(90deg, rgba(255,246,234,.18) 0 5px, transparent 5px 7px); }
+html.pixelglass input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 0;
+  background: var(--pg-cream); box-shadow: 2px 2px 0 rgba(20, 15, 38, .6); cursor: pointer; }
+html.pixelglass progress, html.pixelglass [class*="progress"] { border-radius: 0 !important; }
+html.pixelglass progress::-webkit-progress-value, html.pixelglass [class*="progress"] [class*="fill"] {
+  background: var(--pg-accent) !important; border-radius: 0 !important; }
+
+/* barres de défilement */
+html.pixelglass ::-webkit-scrollbar { width: 8px; height: 8px; }
+html.pixelglass ::-webkit-scrollbar-thumb { background: rgba(255, 246, 234, .2); border-radius: 0; }
+html.pixelglass ::-webkit-scrollbar-track { background: transparent; }
+
+/* sélection */
+html.pixelglass ::selection { background: var(--pg-accent); color: var(--pg-ink); }
+
+/* petit badge « édition PixelGlass » */
+html.pixelglass body::after {
+  content: "✦ PixelGlass"; position: fixed; right: 12px; bottom: 10px; z-index: 99999; pointer-events: none;
+  font: 11px var(--pg-pixel); color: rgba(255, 246, 234, .35);
+}

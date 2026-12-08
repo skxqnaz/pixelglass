@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Nouvel onglet</title>
+<link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+<canvas id="sky" width="320" height="180"></canvas>
+
+<main>
+  <div id="badge">✦ VOID · édition PixelGlass</div>
+  <div id="clock">00:00</div>
+  <div id="hello">Bonsoir</div>
+
+  <form id="search" autocomplete="off">
+    <span class="glyph">⌕</span>
+    <input id="q" name="q" placeholder="Rechercher ou taper une adresse…" autofocus>
+    <kbd>Entrée</kbd>
+  </form>
+
+  <nav id="tiles"></nav>
+</main>
+
+<footer id="foot"><span id="phase">nuit</span> · <span id="date"></span></footer>
+<script src="newtab.js"></script>
+</body>
+</html>

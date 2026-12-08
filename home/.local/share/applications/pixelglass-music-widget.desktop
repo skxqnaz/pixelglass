@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Widget musique
+Comment=Afficher / masquer le widget « en cours de lecture »
+Exec=pixelglass-music-widget --toggle
+Icon=pixelglass-music
+Terminal=false
+Categories=Audio;Utility;

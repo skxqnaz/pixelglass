@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# PixelGlass — lanceur (SUPER+Espace). Un 2e appui le ferme.
+#   pixelglass-launcher        Spotlight (ou grille d'icônes en mode tablette)
+#   pixelglass-launcher grid   grille d'icônes « Launchpad »
+if pgrep -x rofi >/dev/null; then pkill -x rofi; exit 0; fi
+if [ "${1:-}" = grid ] || [ "$(cat "$HOME/.local/state/pixelglass/tablet-mode" 2>/dev/null)" = on ]; then
+    exec rofi -show drun -theme launchpad -p $''
+fi
+exec rofi -show drun -p $''

@@ -1,0 +1,40 @@
+SUPER + Espace          Lanceur (Spotlight)
+SUPER + Entrée          Terminal
+SUPER + E               Fichiers
+SUPER + B               VOID
+SUPER + P               PRISM
+SUPER + A               Spotify
+SUPER + MAJ + A         Spotify Lite
+SUPER + MAJ + M         Widget musique (afficher / masquer)
+SUPER + X               PixelGlass Code
+SUPER + MAJ + T         Mode tablette (marche / arrêt)
+SUPER + K               Clavier à l'écran
+SUPER + C               Claude Code
+SUPER + MAJ + C         Demander à Claude
+SUPER + ALT + C         Claude (claude.ai)
+SUPER + Q  /  SUPER + W Fermer la fenêtre
+SUPER + F               Plein écran
+SUPER + M               Agrandir
+SUPER + T               Fenêtre flottante / en mosaïque
+SUPER + J               Changer le sens du partage
+SUPER + flèches         Changer de fenêtre
+SUPER + MAJ + flèches   Déplacer la fenêtre
+SUPER + 1…0 (&é"'…)     Aller au bureau 1…10
+SUPER + MAJ + 1…0       Envoyer la fenêtre au bureau
+SUPER + S               Tiroir (bureau caché)
+SUPER + ALT + S         Ranger la fenêtre dans le tiroir
+SUPER + Tab             Fenêtre suivante
+SUPER + N               Centre de contrôle
+SUPER + V               Historique du presse-papiers
+SUPER + ,               Réglages
+SUPER + D               Afficher / masquer le dock
+SUPER + L               Verrouiller
+SUPER + Échap           Éteindre / redémarrer…
+SUPER + MAJ + W         Ambiance du ciel suivante
+SUPER + MAJ + R         Recharger la config
+Impr. écran             Capture de tout l'écran
+SUPER + MAJ + S         Capture d'une zone
+SUPER + Impr. écran     Capture de la fenêtre
+3 doigts ← →            Changer de bureau
+SUPER + clic gauche     Déplacer une fenêtre
+SUPER + clic droit      Redimensionner

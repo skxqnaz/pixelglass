@@ -1,0 +1,103 @@
+/* PixelGlass — thème rofi (verre + pixel) */
+* {
+    cream:      #fff6ea;
+    cream-dim:  #fff6ea99;
+    peach:      #f2a07b;
+    pink:       #ff7b9c;
+    ink:        #140f2666;
+    ink-strong: #140f26cc;
+    line:       #fff6ea2e;
+    sel:        #fff6ea24;
+
+    font:             "Departure Mono 12.375";
+    background-color: transparent;
+    text-color:       @cream;
+    margin:  0;
+    padding: 0;
+    spacing: 0;
+}
+
+window {
+    location:         north;
+    anchor:           north;
+    y-offset:         22%;
+    width:            620px;
+    background-color: @ink;
+    border:           1px;
+    border-color:     @line;
+    border-radius:    18px;
+    transparency:     "real";
+}
+
+mainbox {
+    padding:  10px;
+    children: [ inputbar, message, listview ];
+}
+
+inputbar {
+    padding:          10px 12px;
+    spacing:          10px;
+    border-radius:    12px;
+    background-color: #fff6ea14;
+    children:         [ prompt, entry ];
+}
+
+prompt {
+    font:       "PixelGlass Icons 16.5";
+    text-color: @peach;
+    vertical-align: 0.5;
+}
+
+entry {
+    font:              "Departure Mono 16.5";
+    placeholder:       "Rechercher…";
+    placeholder-color: @cream-dim;
+    cursor:            text;
+    vertical-align:    0.5;
+}
+
+message {
+    margin:        8px 0 0 0;
+    padding:       8px 12px;
+    border-radius: 10px;
+    background-color: #fff6ea10;
+}
+textbox { text-color: @cream-dim; }
+
+listview {
+    margin:       8px 0 0 0;
+    lines:        7;
+    columns:      1;
+    fixed-height: false;
+    scrollbar:    false;
+    spacing:      2px;
+}
+
+element {
+    padding:       6px 10px;
+    spacing:       12px;
+    border-radius: 10px;
+    cursor:        pointer;
+}
+
+element normal.normal,
+element alternate.normal { background-color: transparent; text-color: @cream; }
+
+element selected.normal {
+    background-color: @sel;
+    border:           1px;
+    border-color:     @line;
+    text-color:       @cream;
+}
+
+element-icon {
+    size:   24px;
+    cursor: inherit;
+}
+
+element-text {
+    vertical-align: 0.5;
+    cursor:         inherit;
+    highlight:      bold #ff7b9c;
+}
+

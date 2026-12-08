@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Claude
+GenericName=Assistant IA
+Comment=Claude (claude.ai) dans sa propre fenêtre
+Exec=pixelglass-claude
+Icon=pixelglass-claude
+Terminal=false
+Categories=Utility;Network;
+StartupWMClass=pixelglass-claude
+Keywords=claude;ia;ai;assistant;chat;

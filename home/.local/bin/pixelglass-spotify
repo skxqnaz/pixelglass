@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# PixelGlass — lance le vrai Spotify (paquet officiel spotify-launcher) avec le thème PixelGlass.
+# 1. installe / met à jour Spotify sans le lancer
+# 2. (ré)applique le thème Spicetify si Spotify vient d'être installé ou mis à jour
+# 3. lance Spotify. Si le thème ne passe pas (Spotify trop récent pour Spicetify), Spotify démarre quand même, normal.
+export PATH="$HOME/.local/bin:$HOME/.spicetify:$PATH"
+[ -f "$HOME/.config/pixelglass/env" ] && . "$HOME/.config/pixelglass/env"
+LOG="${XDG_RUNTIME_DIR:-/tmp}/pixelglass-spotify.log"
+SP="$HOME/.local/share/spotify-launcher/install/usr/share/spotify"
+PREFS="$HOME/.config/spotify/prefs"
+
+# déjà ouvert → on le ramène au premier plan
+if [ "${1:-}" != "--prepare" ] && pgrep -x spotify >/dev/null; then
+    hyprctl dispatch 'hl.dsp.focus({ window = "class:^([Ss]potify)$" })' >/dev/null 2>&1
+    exit 0
+fi
+
+command -v spotify-launcher >/dev/null || {
+    notify-send -a PixelGlass "Spotify n'est pas installé" "sudo pacman -S spotify-launcher"; exit 1; }
+
+{
+    echo "== $(date)"
+    first=0; [ -d "$SP" ] || first=1
+    [ "$first" = 1 ] && [ "${1:-}" != "--prepare" ] && notify-send -a PixelGlass -i pixelglass-music "Installation de Spotify…" "Premier lancement : téléchargement (~150 Mo)."
+    spotify-launcher --no-exec || true
+
+    # Spicetify a besoin du fichier prefs, même avant la 1re connexion
+    if [ ! -f "$PREFS" ]; then
+        mkdir -p "$(dirname "$PREFS")"
+        printf 'ui.track_notifications_enabled=false\n' > "$PREFS"
+    fi
+
+    # Spotify fraîchement installé ou mis à jour = xpui.spa présent → on applique le thème
+    if command -v spicetify >/dev/null && [ -f "$SP/Apps/xpui.spa" ]; then
+        spicetify -q config spotify_path "$SP" prefs_path "$PREFS" \
+            current_theme PixelGlass color_scheme "${SPOTIFY_SCHEME:-dusk}" \
+            inject_css 1 replace_colors 1 >/dev/null 2>&1
+        grep -q 'fullAppDisplay' "$HOME/.config/spicetify/config-xpui.ini" 2>/dev/null || \
+            spicetify -q config extensions fullAppDisplay.js >/dev/null 2>&1
+        if spicetify -q backup apply -n || { spicetify -q restore backup apply -n; }; then
+            echo "thème appliqué"
+        else
+            echo "Spicetify a échoué → Spotify sans thème"
+            spicetify -q restore >/dev/null 2>&1
+            notify-send -a PixelGlass -i pixelglass-music "Spotify se lance sans le thème" \
+                "Spicetify n'est pas encore compatible avec cette version de Spotify. Lance « spicetify update » dans quelques jours."
+        fi
+    fi
+} >>"$LOG" 2>&1
+
+[ "${1:-}" = "--prepare" ] && exit 0      # (utilisé par install.sh : prépare sans lancer)
+exec spotify-launcher --skip-update "$@"

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# PixelGlass — mode tablette
+#   pixelglass-tablet on|off|toggle|status
+# En tablette : barre et dock plus grands (pixels ×2 / ×3, toujours nets), cibles tactiles larges,
+# fenêtres en grand, lanceur en grille d'icônes, clavier à l'écran auto, rotation auto.
+STATE="$HOME/.local/state/pixelglass"
+mkdir -p "$STATE"
+cur=$(cat "$STATE/tablet-mode" 2>/dev/null || echo off)
+
+case "${1:-toggle}" in
+    on) new=on ;; off) new=off ;; toggle) [ "$cur" = on ] && new=off || new=on ;;
+    status) echo "$cur"; exit 0 ;;
+    *) echo "usage : pixelglass-tablet on|off|toggle|status"; exit 1 ;;
+esac
+[ "$new" = "$cur" ] && [ "${1:-}" != toggle ] && exit 0
+echo "$new" > "$STATE/tablet-mode"
+
+hyprctl reload >/dev/null 2>&1
+
+# barre du haut
+pkill -x waybar; sleep 0.2
+if [ "$new" = on ]; then
+    setsid -f waybar -c "$HOME/.config/waybar/config-tablet.jsonc" -s "$HOME/.config/waybar/style-tablet.css" >/dev/null 2>&1
+else
+    setsid -f waybar >/dev/null 2>&1
+fi
+# dock
+"$HOME/.local/bin/pixelglass-dock"
+# clavier à l'écran
+if [ "$new" = on ]; then "$HOME/.local/bin/pixelglass-keyboard" start; else "$HOME/.local/bin/pixelglass-keyboard" stop; fi
+# rotation : on repasse à l'endroit en quittant le mode tablette
+[ "$new" = off ] && "$HOME/.local/bin/pixelglass-rotate" normal >/dev/null 2>&1
+
+notify-send -a PixelGlass -i pixelglass-launcher -h string:x-canonical-private-synchronous:pixelglass-tablet \
+    "$([ "$new" = on ] && echo 'Mode tablette ✦' || echo 'Mode bureau ✦')" \
+    "$([ "$new" = on ] && echo 'Clavier à l'"'"'écran auto · glisse depuis le bord pour changer de bureau' || echo 'Retour au clavier et au pavé tactile')"

@@ -1,0 +1,27 @@
+/* PixelGlass — barre tablette : on importe le style normal puis on double tout (22 px = 2× la grille pixel) */
+@import url("style.css");
+
+* { font-size: 22px; }
+
+window#waybar > box {
+    border-radius: 18px;
+    padding: 0 10px;
+}
+
+#custom-logo, #custom-apps, #custom-claude, #window, #workspaces button, #clock,
+#network, #pulseaudio, #battery, #custom-notif, #custom-keyboard, #custom-rotate,
+#custom-close, #custom-desk, #tray {
+    padding: 0 14px;
+    margin: 5px 2px;
+    border-radius: 12px;
+    min-width: 30px;
+}
+
+#workspaces button { padding: 0 10px; }
+#clock { font-size: 22px; padding: 0 18px; }
+#window { font-size: 22px; }
+
+#custom-apps, #custom-keyboard, #custom-rotate, #custom-close, #custom-desk { color: #fff6ea; }
+#custom-apps:hover, #custom-keyboard:hover, #custom-rotate:hover, #custom-desk:hover { background-color: alpha(#fff6ea, 0.16); }
+#custom-close { color: #ff7b9c; }
+#custom-close:hover { background-color: alpha(#ff7b9c, 0.25); }

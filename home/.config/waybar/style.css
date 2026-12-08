@@ -1,0 +1,181 @@
+/* PixelGlass — barre en verre dépoli + typo pixel
+   Departure Mono est nette à 11px (et ses multiples), les icônes aussi. */
+
+@define-color cream  #fff6ea;
+@define-color peach  #f2a07b;
+@define-color pink   #ff7b9c;
+@define-color gold   #ffd479;
+@define-color lilac  #a98bff;
+@define-color mint   #9df2c5;
+@define-color ink    #140f26;
+
+* {
+    font-family: "Departure Mono", "PixelGlass Icons", monospace;
+    font-size: 11px;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+window#waybar {
+    background: transparent;
+    color: @cream;
+}
+
+/* la « dalle » de verre */
+window#waybar > box {
+    background-color: alpha(@ink, 0.34);
+    background-image: url("assets/dither.png");
+    background-repeat: repeat;
+    border: 1px solid alpha(@cream, 0.16);
+    border-top-color: alpha(@cream, 0.32);
+    border-radius: 12px;
+    padding: 0 6px;
+    box-shadow: inset 0 1px alpha(@cream, 0.10), 0 4px 14px alpha(@ink, 0.25);
+}
+
+tooltip {
+    background-color: alpha(@ink, 0.86);
+    border: 1px solid alpha(@cream, 0.22);
+    border-radius: 10px;
+}
+tooltip label {
+    color: @cream;
+    padding: 4px 6px;
+}
+
+/* chaque élément = une petite pastille qui s'allume au survol */
+#custom-logo,
+#custom-claude,
+#custom-tablet,
+#window,
+#workspaces button,
+#mpris,
+#tray,
+#custom-sky,
+#bluetooth,
+#network,
+#pulseaudio,
+#battery,
+#clock,
+#custom-notif {
+    padding: 0 8px;
+    margin: 4px 1px;
+    border-radius: 7px;
+    color: @cream;
+    background: transparent;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+#custom-logo:hover,
+#custom-claude:hover,
+#custom-tablet:hover,
+#window:hover,
+#mpris:hover,
+#custom-sky:hover,
+#bluetooth:hover,
+#network:hover,
+#pulseaudio:hover,
+#battery:hover,
+#clock:hover,
+#custom-notif:hover {
+    background-color: alpha(@cream, 0.14);
+}
+
+/* ✦ */
+#custom-logo {
+    color: @peach;
+    padding: 0 9px 0 8px;
+}
+#custom-logo:hover {
+    color: @gold;
+}
+
+#custom-claude { color: #a98bff; }
+#custom-claude:hover { color: #ffd479; }
+
+/* nom de l'appli active, en gras comme sur Mac */
+#window {
+    font-weight: bold;
+    padding-right: 10px;
+}
+window#waybar.empty #window {
+    background: transparent;
+}
+
+/* bureaux : anneaux / points / cœur pixel */
+#workspaces {
+    margin: 0 4px;
+}
+#workspaces button {
+    padding: 0 4px;
+    margin: 4px 0;
+    color: alpha(@cream, 0.55);
+}
+#workspaces button:hover {
+    background-color: alpha(@cream, 0.12);
+    color: @cream;
+}
+#workspaces button.active {
+    color: @pink;
+}
+#workspaces button.urgent {
+    color: @gold;
+    animation: pg-blink 900ms steps(2) infinite;
+}
+
+#mpris {
+    color: alpha(@cream, 0.9);
+}
+#mpris.paused {
+    color: alpha(@cream, 0.55);
+}
+
+#custom-sky.dawn  { color: @pink; }
+#custom-sky.day   { color: @gold; }
+#custom-sky.dusk  { color: @peach; }
+#custom-sky.night { color: @lilac; }
+
+#network.disconnected,
+#pulseaudio.muted {
+    color: alpha(@cream, 0.45);
+}
+
+#battery.charging,
+#battery.plugged {
+    color: @mint;
+}
+#battery.warning:not(.charging) {
+    color: @gold;
+}
+#battery.critical:not(.charging) {
+    color: @pink;
+    animation: pg-blink 1s steps(2) infinite;
+}
+
+#clock {
+    padding: 0 10px;
+}
+
+#custom-notif {
+    padding: 0 10px 0 8px;
+}
+#custom-notif.notification,
+#custom-notif.inhibited-notification {
+    color: @pink;
+}
+#custom-notif.dnd-none,
+#custom-notif.dnd-notification {
+    color: @lilac;
+}
+
+#tray > .needs-attention {
+    background-color: alpha(@pink, 0.35);
+    border-radius: 6px;
+}
+
+@keyframes pg-blink {
+    to { color: alpha(@cream, 0.25); }
+}

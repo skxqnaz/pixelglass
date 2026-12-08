@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=PixelGlass Code
+GenericName=Éditeur de code
+Comment=Code - OSS avec le thème PixelGlass et Claude Code intégré
+Exec=code %F
+Icon=pixelglass-code
+Terminal=false
+StartupNotify=true
+StartupWMClass=code-oss
+Categories=Development;IDE;TextEditor;
+MimeType=text/plain;inode/directory;application/x-code-workspace;
+Keywords=vscode;code;ide;dev;éditeur;
+Actions=new-empty-window;
+
+[Desktop Action new-empty-window]
+Name=Nouvelle fenêtre
+Exec=code --new-window %F

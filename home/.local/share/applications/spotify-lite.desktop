@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Spotify Lite
+GenericName=Musique (léger)
+Comment=Spotify ultra léger dans le terminal (spotify_player)
+Exec=pixelglass-spotify-lite
+Icon=pixelglass-music-lite
+Terminal=false
+Categories=Audio;Music;Player;AudioVideo;
+StartupWMClass=pixelglass-spotify-lite
+Keywords=spotify;musique;music;lite;léger;

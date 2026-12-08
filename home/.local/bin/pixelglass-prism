@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# PixelGlass — lance PRISM (version Linux, AppImage)
+APPS="$HOME/.local/share/pixelglass/apps"
+for f in "$APPS"/PRISM*.AppImage "$APPS"/prism*.AppImage "$APPS"/Prism*.AppImage; do
+    [ -x "$f" ] && exec "$f" --ozone-platform-hint=auto --enable-wayland-ime --wayland-text-input-version=3 "$@"
+done
+command -v prism >/dev/null && exec prism "$@"
+
+notify-send -a PixelGlass -i prism "PRISM n'est pas encore installé" \
+    "Lance « pixelglass-get-prism » dans un terminal (télécharge la version Linux depuis GitHub), ou « pixelglass-get-prism /chemin/PRISM.AppImage »."
+exit 1

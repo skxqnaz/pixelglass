@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# PixelGlass — Spotify Lite : spotify_player (client léger, Premium) dans un terminal flottant
+# ~30 Mo de RAM au lieu de ~400 Mo, pochette pixelisée, paroles, égaliseur. Le son sort de ce PC.
+# Premier lancement : une page de connexion Spotify s'ouvre dans le navigateur.
+if hyprctl clients -j 2>/dev/null | grep -q '"class": "pixelglass-spotify-lite"'; then
+    hyprctl dispatch 'hl.dsp.focus({ window = "class:^(pixelglass-spotify-lite)$" })' >/dev/null 2>&1
+    exit 0
+fi
+
+BIN=$(command -v spotify_player || command -v spotify-player)
+if [ -z "$BIN" ]; then
+    if command -v ncspot >/dev/null; then BIN=ncspot
+    else notify-send -a PixelGlass "Spotify Lite n'est pas installé" "sudo pacman -S spotify-player"; exit 1; fi
+fi
+
+exec kitty --class pixelglass-spotify-lite --title "Spotify Lite" \
+    -o background_opacity=0.80 -o window_padding_width=10 \
+    -o remember_window_size=no -o initial_window_width=104c -o initial_window_height=30c \
+    "$BIN"

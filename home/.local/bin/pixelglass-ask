@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# PixelGlass — « Demander à Claude » (SUPER+MAJ+C) : une question rapide, la réponse dans une bulle-terminal.
+# Entrée = poser la question · dans la réponse, tape « c » pour continuer la conversation.
+export PATH="$HOME/.local/bin:$PATH"
+if pgrep -x rofi >/dev/null; then pkill -x rofi; exit 0; fi
+q=$(rofi -dmenu -theme pixelglass -p $'' -l 0 -mesg "Demander à Claude…" < /dev/null)
+[ -z "$q" ] && exit 0
+command -v claude >/dev/null || { pixelglass-claude-code; exit 0; }
+QFILE=$(mktemp); printf '%s' "$q" > "$QFILE"
+exec kitty --class pixelglass-float --title "Claude" -o initial_window_width=100c -o initial_window_height=30c \
+  bash -c 'q=$(cat "$1"); rm -f "$1"; cd "$HOME"
+    printf "\e[38;2;255;123;156m✦ \e[1m%s\e[0m\n\n" "$q"
+    claude -p "$q"
+    printf "\n\e[2m[c] continuer la conversation · [Entrée] fermer\e[0m "
+    read -r -n1 k; [ "$k" = c ] && exec claude -c' _ "$QFILE"

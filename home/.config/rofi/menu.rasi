@@ -1,0 +1,14 @@
+/* PixelGlass — variante « menu » (power, réglages, presse-papiers) */
+@import "~/.config/rofi/pixelglass.rasi"
+
+window {
+    location: northwest;
+    anchor:   northwest;
+    x-offset: 12px;
+    y-offset: 44px;
+    width:    300px;
+}
+mainbox  { padding: 6px; children: [ listview ]; }
+listview { margin: 0; lines: 9; }
+element  { padding: 7px 10px; spacing: 10px; }
+element-icon { size: 0; }

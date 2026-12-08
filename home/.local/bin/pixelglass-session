@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# PixelGlass — lance tous les éléments du bureau (appelé par Hyprland au démarrage)
+export PATH="$HOME/.local/bin:$PATH"
+LOG="${XDG_RUNTIME_DIR:-/tmp}/pixelglass-session.log"
+exec >>"$LOG" 2>&1
+echo "== $(date) session PixelGlass"
+
+run() { # run <nom> <commande…> : lance si pas déjà lancé
+    local name="$1"; shift
+    command -v "$1" >/dev/null 2>&1 || { echo "absent: $1"; return; }
+    pgrep -x "$name" >/dev/null 2>&1 || setsid -f "$@" >/dev/null 2>&1
+}
+
+# environnement pour les services systemd utilisateur (portails, polkit…)
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE 2>/dev/null
+
+# 1) le ciel pixel (fond d'écran qui suit l'heure)
+setsid -f pixelglass-sky --daemon >/dev/null 2>&1
+
+# 2) barre, notifications, dock
+run swaync swaync
+if [ "$(cat "$HOME/.local/state/pixelglass/tablet-mode" 2>/dev/null)" = on ]; then
+    run waybar waybar -c "$HOME/.config/waybar/config-tablet.jsonc" -s "$HOME/.config/waybar/style-tablet.css"
+    pixelglass-keyboard start
+else
+    run waybar waybar
+fi
+sleep 0.4
+pixelglass-dock
+
+# widget musique (s'affiche seulement quand quelque chose joue)
+pgrep -f pixelglass-music-widget >/dev/null || setsid -f pixelglass-music-widget >/dev/null 2>&1
+
+# rotation auto (PC tablettes / 2-en-1 avec accéléromètre)
+command -v monitor-sensor >/dev/null && setsid -f pixelglass-rotate --daemon >/dev/null 2>&1
+
+# 3) services
+run hypridle hypridle
+systemctl --user start hyprpolkitagent 2>/dev/null || \
+    { [ -x /usr/lib/hyprpolkitagent/hyprpolkitagent ] && run hyprpolkitagent /usr/lib/hyprpolkitagent/hyprpolkitagent; }
+run nm-applet nm-applet --indicator
+if command -v wl-paste >/dev/null && command -v cliphist >/dev/null; then
+    pgrep -f "wl-paste --type text --watch" >/dev/null || setsid -f wl-paste --type text  --watch cliphist store
+    pgrep -f "wl-paste --type image --watch" >/dev/null || setsid -f wl-paste --type image --watch cliphist store
+fi
+
+# 4) finitions en ligne au 1er démarrage (thème Spotify, Claude, éditeur, PRISM)
+#    (ne fait rien si déjà fait ; utile surtout quand PixelGlass vient d'une ISO)
+if [ ! -f "$HOME/.local/state/pixelglass/firstrun-done" ]; then
+    setsid -f pixelglass-firstrun >/dev/null 2>&1
+fi
+
+# 5) petit bonjour au premier lancement
+FIRST="$HOME/.local/state/pixelglass/first-run"
+if [ ! -f "$FIRST" ]; then
+    mkdir -p "$(dirname "$FIRST")" && touch "$FIRST"
+    sleep 2
+    notify-send -a PixelGlass -i pixelglass-launcher "Bienvenue sur PixelGlass ✦" \
+        "SUPER+Espace : lanceur · SUPER+Entrée : terminal · SUPER+, : réglages · SUPER+Échap : éteindre"
+fi

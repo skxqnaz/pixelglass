@@ -1,0 +1,204 @@
+// PixelGlass — barre du haut, mode tablette (tout ×2 : net et facile à toucher)
+{
+    "layer": "top",
+    "position": "top",
+    "height": 48,
+    "margin-top": 8,
+    "margin-left": 12,
+    "margin-right": 12,
+    "spacing": 4,
+    "reload_style_on_change": true,
+    "modules-left": [
+        "custom/logo",
+        "custom/apps",
+        "hyprland/workspaces",
+        "hyprland/window"
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+        "custom/keyboard",
+        "custom/rotate",
+        "custom/claude",
+        "network",
+        "pulseaudio",
+        "battery",
+        "custom/notif",
+        "custom/close",
+        "custom/desk"
+    ],
+    "custom/logo": {
+        "format": "",
+        "tooltip": true,
+        "tooltip-format": "PixelGlass",
+        "on-click": "pixelglass-settings",
+        "on-click-right": "pixelglass-power"
+    },
+    "hyprland/window": {
+        "format": "{class}",
+        "max-length": 18,
+        "separate-outputs": true,
+        "icon": false,
+        "rewrite": {
+            "^kitty$": "Terminal",
+            "^[Tt]hunar$": "Fichiers",
+            "^chromium$": "VOID",
+            "^void.*$": "VOID",
+            "^[Pp][Rr][Ii][Ss][Mm]$": "PRISM",
+            "^[Ss]potify$": "Spotify",
+            "^pixelglass-spotify-lite$": "Spotify Lite",
+            "^pixelglass-claude$": "Claude",
+            "^pixelglass-claude-code$": "Claude Code",
+            "^code-oss$": "PixelGlass Code",
+            "^org\\.xfce\\.mousepad$": "Notes",
+            "^btop$": "Moniteur",
+            "^org\\.pulseaudio\\.pavucontrol$": "Son",
+            "^nwg-look$": "Apparence",
+            "^pixelglass-float$": "Réglages",
+            "^firefox$": "Firefox",
+            "^code(-oss)?$": "Code"
+        }
+    },
+    "hyprland/workspaces": {
+        "format": "{icon}",
+        "on-click": "activate",
+        "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+        "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
+        "persistent-workspaces": {
+            "*": 4
+        },
+        "format-icons": {
+            "active": "",
+            "urgent": "",
+            "default": "",
+            "empty": ""
+        }
+    },
+    "custom/claude": {
+        "format": "",
+        "tooltip": true,
+        "tooltip-format": "Claude · clic : question · clic droit : Claude Code · clic molette : claude.ai",
+        "on-click": "pixelglass-ask",
+        "on-click-right": "pixelglass-claude-code",
+        "on-click-middle": "pixelglass-claude"
+    },
+    "tray": {
+        "icon-size": 24,
+        "spacing": 12
+    },
+    "network": {
+        "format-wifi": "{icon}",
+        "format-ethernet": "",
+        "format-linked": "",
+        "format-disconnected": "",
+        "format-icons": [
+            "",
+            "",
+            "",
+            ""
+        ],
+        "tooltip-format-wifi": "{essid} · {signalStrength}%\n{ipaddr}",
+        "tooltip-format-ethernet": "Câble · {ipaddr}",
+        "tooltip-format-disconnected": "Hors ligne",
+        "on-click": "pixelglass-settings wifi"
+    },
+    "pulseaudio": {
+        "format": "{icon}",
+        "format-muted": "",
+        "format-icons": {
+            "default": [
+                "",
+                "",
+                ""
+            ]
+        },
+        "tooltip-format": "Volume · {volume}%",
+        "scroll-step": 5,
+        "on-click": "pavucontrol",
+        "on-click-right": "pixelglass-osd vol-mute"
+    },
+    "battery": {
+        "interval": 30,
+        "states": {
+            "warning": 25,
+            "critical": 12
+        },
+        "format": "{icon} {capacity}%",
+        "format-charging": " {capacity}%",
+        "format-plugged": " {capacity}%",
+        "format-full": " {capacity}%",
+        "format-icons": [
+            "",
+            "",
+            "",
+            "",
+            ""
+        ],
+        "tooltip-format": "{timeTo}"
+    },
+    "clock": {
+        "format": "{:%H:%M}",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "weeks-pos": "",
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='#ffd479'><b>{}</b></span>",
+                "weekdays": "<span color='#f2a07b'>{}</span>",
+                "today": "<span color='#ff7b9c'><b><u>{}</u></b></span>"
+            }
+        },
+        "actions": {
+            "on-scroll-up": "shift_down",
+            "on-scroll-down": "shift_up"
+        },
+        "on-click": "swaync-client -t -sw"
+    },
+    "custom/notif": {
+        "exec": "swaync-client -swb",
+        "return-type": "json",
+        "escape": true,
+        "format": "{icon}",
+        "format-icons": {
+            "notification": "",
+            "none": "",
+            "dnd-notification": "",
+            "dnd-none": "",
+            "inhibited-notification": "",
+            "inhibited-none": "",
+            "dnd-inhibited-notification": "",
+            "dnd-inhibited-none": ""
+        },
+        "tooltip": false,
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw"
+    },
+    "custom/apps": {
+        "format": "",
+        "tooltip": false,
+        "on-click": "pixelglass-launcher grid"
+    },
+    "custom/keyboard": {
+        "format": "",
+        "tooltip": false,
+        "on-click": "pixelglass-keyboard toggle"
+    },
+    "custom/rotate": {
+        "format": "",
+        "tooltip-format": "Tap : verrouiller / déverrouiller la rotation · appui droit : pivoter",
+        "on-click": "pixelglass-rotate toggle-lock",
+        "on-click-right": "pixelglass-rotate left"
+    },
+    "custom/close": {
+        "format": "",
+        "tooltip": false,
+        "on-click": "hyprctl dispatch 'hl.dsp.window.close()'"
+    },
+    "custom/desk": {
+        "format": "",
+        "tooltip-format": "Revenir en mode bureau",
+        "on-click": "pixelglass-tablet off"
+    }
+}

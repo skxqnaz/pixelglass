@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Réglages
+Comment=Réglages PixelGlass (Wi-Fi, son, Bluetooth, ciel…)
+Exec=pixelglass-settings
+Icon=pixelglass-settings
+Terminal=false
+Categories=Settings;
+Keywords=settings;réglages;wifi;son;

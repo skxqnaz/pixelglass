@@ -1,0 +1,5 @@
+/* PixelGlass — presse-papiers */
+@import "~/.config/rofi/pixelglass.rasi"
+window   { width: 560px; }
+listview { lines: 9; }
+element-icon { size: 0; }

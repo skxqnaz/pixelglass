@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "VOID · édition PixelGlass",
+  "description": "Nouvel onglet pixel art exclusif à PixelGlass : ciel animé qui suit l'heure, horloge, recherche.",
+  "version": "1.0.0",
+  "chrome_url_overrides": { "newtab": "newtab.html" }
+}

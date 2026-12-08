@@ -1,0 +1,19 @@
+/* PixelGlass — lanceur façon Spotlight */
+configuration {
+    modi:               "drun,run";
+    show-icons:         true;
+    icon-theme:         "PixelGlass";
+    display-drun:       "";
+    drun-display-format: "{name}";
+    disable-history:    false;
+    sort:               true;
+    sorting-method:     "fzf";
+    matching:           "fuzzy";
+    terminal:           "kitty";
+    hover-select:       true;
+    me-select-entry:    "";
+    me-accept-entry:    "MousePrimary";
+    kb-cancel:          "Escape,Super+space";
+}
+
+@theme "~/.config/rofi/pixelglass.rasi"

@@ -1,0 +1,146 @@
+/* PixelGlass — centre de contrôle + notifications (swaync)
+   On part du thème d'origine et on change les couleurs / formes. */
+@import url("file:///etc/xdg/swaync/style.css");
+
+:root {
+  --cc-bg: rgba(20, 15, 38, 0.42);
+
+  --noti-border-color: rgba(255, 246, 234, 0.18);
+  --noti-bg: 26, 20, 48;
+  --noti-bg-alpha: 0.55;
+  --noti-bg-darker: rgba(20, 15, 38, 0.6);
+  --noti-bg-hover: rgba(255, 246, 234, 0.10);
+  --noti-bg-focus: rgba(255, 246, 234, 0.08);
+  --noti-close-bg: rgba(255, 246, 234, 0.12);
+  --noti-close-bg-hover: rgba(255, 123, 156, 0.55);
+
+  --text-color: #fff6ea;
+  --text-color-disabled: rgba(255, 246, 234, 0.45);
+  --bg-selected: #ff7b9c;
+
+  --border-radius: 14px;
+  --notification-shadow: 0 6px 18px rgba(20, 15, 38, 0.35);
+  --font-size-body: 11px;
+  --font-size-summary: 11px;
+}
+
+* {
+  font-family: "Departure Mono", "PixelGlass Icons", monospace;
+  font-size: 11px;
+}
+
+/* bulles de notification */
+.notification-row .notification-background .notification {
+  border: 1px solid rgba(255, 246, 234, 0.18);
+  border-top-color: rgba(255, 246, 234, 0.34);
+}
+.notification .summary { font-weight: bold; color: #fff6ea; }
+.notification .time    { color: rgba(255, 246, 234, 0.55); }
+.notification .body    { color: rgba(255, 246, 234, 0.85); }
+.notification.critical { border-color: rgba(255, 123, 156, 0.6); }
+
+/* barre de progression (volume / luminosité de pixelglass-osd) */
+.notification progressbar trough,
+.notification progress {
+  min-height: 6px;
+  border-radius: 0;
+}
+.notification progressbar trough { background: rgba(255, 246, 234, 0.15); }
+.notification progressbar progress { background: #f2a07b; }
+
+/* le panneau */
+.control-center {
+  background: var(--cc-bg);
+  border: 1px solid rgba(255, 246, 234, 0.18);
+  border-top-color: rgba(255, 246, 234, 0.34);
+  border-radius: 20px;
+  padding: 4px;
+}
+
+.widget-label > label {
+  font-size: 22px;           /* 2× la grille pixel = net */
+  color: #f2a07b;
+  margin: 10px 8px 2px 8px;
+}
+
+/* tuiles façon Centre de contrôle macOS */
+.widget-buttons-grid {
+  background: transparent;
+  padding: 4px 4px;
+}
+.widget-buttons-grid flowboxchild > button {
+  min-height: 46px;
+  min-width: 52px;
+  border-radius: 14px;
+  background: rgba(255, 246, 234, 0.10);
+  border: 1px solid rgba(255, 246, 234, 0.12);
+  color: #fff6ea;
+  font-size: 22px;
+  transition: background 160ms ease;
+}
+.widget-buttons-grid flowboxchild > button:hover {
+  background: rgba(255, 246, 234, 0.18);
+}
+.widget-buttons-grid flowboxchild > button.toggle:checked {
+  background: rgba(242, 160, 123, 0.85);
+  color: #140f26;
+}
+
+.widget-volume,
+.widget-backlight {
+  background: rgba(255, 246, 234, 0.08);
+  border-radius: 14px;
+  margin: 4px 8px;
+  padding: 6px 10px;
+}
+.widget-volume label,
+.widget-backlight label {
+  font-size: 11px;
+  color: #ffd479;
+  margin-right: 6px;
+}
+.widget-volume scale trough highlight,
+.widget-backlight scale trough highlight {
+  background: #f2a07b;
+  border-radius: 0;
+}
+.widget-volume scale trough,
+.widget-backlight scale trough {
+  background: rgba(255, 246, 234, 0.14);
+  min-height: 6px;
+  border-radius: 0;
+}
+.widget-volume scale slider,
+.widget-backlight scale slider {
+  min-width: 12px;
+  min-height: 12px;
+  border-radius: 0;          /* curseur carré = pixel */
+  background: #fff6ea;
+  box-shadow: 2px 2px 0 rgba(20, 15, 38, 0.5);
+}
+
+.widget-mpris .widget-mpris-player {
+  border-radius: 14px;
+  margin: 4px 8px;
+}
+
+.widget-calendar {
+  background: rgba(255, 246, 234, 0.08);
+  border-radius: 14px;
+  margin: 4px 8px;
+  padding: 4px;
+}
+.widget-calendar calendar { background: transparent; color: #fff6ea; border: none; }
+.widget-calendar calendar > grid > label.today {
+  background: #ff7b9c;
+  color: #140f26;
+  border-radius: 0;
+}
+
+.widget-title > label { font-weight: bold; color: #fff6ea; }
+.widget-title > button {
+  border-radius: 8px;
+  background: rgba(255, 246, 234, 0.10);
+  color: #fff6ea;
+}
+.widget-dnd switch:checked { background: #a98bff; }

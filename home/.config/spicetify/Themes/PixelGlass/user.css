@@ -1,0 +1,125 @@
+/* ✦ PixelGlass — thème Spotify (Spicetify)
+   Typo pixel pour les titres et l'interface, coins doux façon macOS,
+   barres de progression en blocs, ombres « pixel » décalées. */
+
+:root {
+  --pg-pixel: "Departure Mono", "PixelGlass Icons", monospace;
+  --pg-body: "Inter", "Noto Sans", sans-serif;
+  --pg-radius: 14px;
+}
+
+/* ---------- typographie ---------- */
+body, .encore-text, input, button { font-family: var(--pg-body) !important; }
+
+h1, h2, h3,
+.main-entityHeader-title,
+.main-entityHeader-headerText,
+.main-shelf-title,
+.main-cardHeader-text,
+.main-type-alto, .main-type-canon, .main-type-cello,
+.encore-text-headline-large, .encore-text-headline-medium,
+.encore-text-title-large, .encore-text-title-medium, .encore-text-title-small,
+.main-nowPlayingWidget-trackInfo a,
+.main-yourLibraryX-entryPoints button,
+.Root__nav-bar span,
+.playback-bar__progress-time-elapsed,
+.main-playbackBarRemainingTime-container,
+.encore-text-marginal, .encore-text-marginal-bold,
+.main-trackList-rowSectionIndex,
+.x-searchInput-searchInputInput {
+  font-family: var(--pg-pixel) !important;
+  letter-spacing: 0 !important;
+  -webkit-font-smoothing: none;
+}
+
+/* gros titres : un vrai multiple de la grille pixel (11 px × 6) */
+.main-entityHeader-title h1,
+.main-entityHeader-title .encore-text {
+  font-size: 66px !important;
+  line-height: 1.05 !important;
+  font-weight: 400 !important;
+  text-shadow: 4px 4px 0 var(--spice-shadow);
+}
+
+/* ---------- panneaux en « verre » ---------- */
+.Root__nav-bar,
+.Root__main-view,
+.Root__right-sidebar,
+.main-yourLibraryX-entryPoints {
+  border-radius: var(--pg-radius) !important;
+}
+.Root__now-playing-bar {
+  background-color: var(--spice-player) !important;
+  border-top: 1px solid rgba(var(--spice-rgb-text), 0.10);
+}
+.main-topBar-background,
+.main-entityHeader-backgroundColor,
+.main-actionBarBackground-background,
+.main-home-homeHeader {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* ---------- cartes ---------- */
+.main-card-card {
+  border-radius: var(--pg-radius) !important;
+  border: 1px solid rgba(var(--spice-rgb-text), 0.06);
+  transition: transform 160ms cubic-bezier(0.32, 0.72, 0, 1), background-color 160ms ease;
+}
+.main-card-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(var(--spice-rgb-text), 0.16);
+}
+.main-cardImage-image, .main-card-imageContainer img { border-radius: 10px !important; }
+
+/* ---------- liste de titres ---------- */
+.main-trackList-trackListRow { border-radius: 10px !important; }
+.main-trackList-trackListRow:hover { background-color: rgba(var(--spice-rgb-text), 0.07) !important; }
+.main-trackList-trackListRow[aria-selected="true"] {
+  background-color: rgba(var(--spice-rgb-selected-row), 0.18) !important;
+}
+
+/* ---------- bouton lecture : pastille carrée arrondie ---------- */
+.main-playButton-PlayButton.main-playButton-primary > span,
+.main-playButton-PlayButton button span {
+  border-radius: 14px !important;
+  box-shadow: 4px 4px 0 var(--spice-shadow) !important;
+}
+
+/* ---------- barres de progression et de volume en blocs ---------- */
+.x-progressBar-progressBarBg {
+  height: 6px !important;
+  border-radius: 0 !important;
+  background-image: repeating-linear-gradient(90deg, transparent 0 5px, var(--spice-player) 5px 7px) !important;
+}
+.x-progressBar-fillColor {
+  border-radius: 0 !important;
+  background-color: var(--spice-button) !important;
+}
+.x-progressBar-sliderArea { border-radius: 0 !important; }
+.progress-bar__slider {
+  width: 12px !important;
+  height: 12px !important;
+  border-radius: 0 !important;
+  background-color: var(--spice-text) !important;
+  box-shadow: 2px 2px 0 var(--spice-shadow) !important;
+}
+.x-progressBar-progressBarBg > div,
+.x-progressBar-foregroundWrapper { border-radius: 0 !important; }
+
+/* ---------- recherche ---------- */
+.x-searchInput-searchInputInput {
+  border-radius: 12px !important;
+  background-color: rgba(var(--spice-rgb-text), 0.08) !important;
+}
+
+/* ---------- barres de défilement fines ---------- */
+::-webkit-scrollbar { width: 8px !important; }
+::-webkit-scrollbar-thumb {
+  background-color: rgba(var(--spice-rgb-text), 0.18) !important;
+  border-radius: 0 !important;
+}
+
+/* ---------- pochette en grand (Full App Display) ---------- */
+#fad-art-image { border-radius: 16px !important; box-shadow: 8px 8px 0 rgba(0,0,0,0.35) !important; }
+#fad-title, #fad-artist, #fad-album { font-family: var(--pg-pixel) !important; }

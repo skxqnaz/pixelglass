@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Lanceur de l'installateur PixelGlass depuis l'ISO live.
+set -uo pipefail
+if [ ! -f /root/pixelglass/setup.sh ]; then
+    echo "Payload PixelGlass introuvable dans /root/pixelglass — ISO incomplète." >&2
+    exit 1
+fi
+cd /root/pixelglass
+exec bash ./setup.sh

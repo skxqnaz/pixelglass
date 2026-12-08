@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# PixelGlass — (re)lance le dock en verre
+# Options utiles : PIXELGLASS_DOCK_AUTOHIDE=1 dans ~/.config/pixelglass/env pour le masquer tout seul
+[ -f "$HOME/.config/pixelglass/env" ] && . "$HOME/.config/pixelglass/env"
+
+# pixelglass-dock --toggle : afficher / masquer (SUPER+D)
+if [ "$1" = "--toggle" ]; then
+    pkill -RTMIN+1 -f "^nwg-dock-hyprland" 2>/dev/null || pkill --signal RTMIN+1 -f "^nwg-dock-hyprland"
+    exit 0
+fi
+
+pkill -x nwg-dock-hyprla 2>/dev/null   # (nom de process tronqué à 15 caractères)
+pkill -f "^nwg-dock-hyprland" 2>/dev/null
+sleep 0.2
+
+SIZE=48; STYLE=style.css
+if [ "$(cat "$HOME/.local/state/pixelglass/tablet-mode" 2>/dev/null)" = on ]; then
+    SIZE=72; STYLE=style-tablet.css      # tablette : icônes ×3, nettes, faciles à toucher
+fi
+ICON="$HOME/.local/share/icons/PixelGlass/${SIZE}x${SIZE}/apps/pixelglass-launcher.png"
+ARGS=(-p bottom -i "$SIZE" -mb 10 -hd 0 -l top -s "$STYLE"
+      -c "$HOME/.local/bin/pixelglass-launcher" -ico "$ICON" -lp end -w 10)
+
+if [ "${PIXELGLASS_DOCK_AUTOHIDE:-0}" = "1" ]; then
+    ARGS+=(-d -hd 20)
+else
+    ARGS+=(-r -x)       # toujours visible ; les fenêtres ne passent pas dessous, comme sur Mac
+fi
+
+setsid -f nwg-dock-hyprland "${ARGS[@]}" >/dev/null 2>&1

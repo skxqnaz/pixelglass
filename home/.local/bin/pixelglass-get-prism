@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# PixelGlass — installe PRISM (Linux)
+#   pixelglass-get-prism                      → dernière release GitHub (skxqnaz/prism) qui contient un .AppImage
+#   pixelglass-get-prism ~/PRISM.AppImage     → installe un fichier local
+set -e
+REPO="${PRISM_REPO:-skxqnaz/prism}"
+APPS="$HOME/.local/share/pixelglass/apps"
+mkdir -p "$APPS"
+say() { printf '\e[38;2;242;160;123m✦\e[0m %s\n' "$*"; }
+
+if [ -n "$1" ]; then
+    [ -f "$1" ] || { echo "Fichier introuvable : $1"; exit 1; }
+    install -m 755 "$1" "$APPS/PRISM.AppImage"
+else
+    say "Recherche de la version Linux de PRISM sur github.com/$REPO…"
+    url=$(curl -fsSL "https://api.github.com/repos/$REPO/releases?per_page=10" \
+          | jq -r '[.[].assets[] | select(.name | test("(?i)\\.appimage$"))][0].browser_download_url // empty') || true
+    if [ -z "$url" ]; then
+        echo
+        echo "Aucune release de $REPO ne contient encore de fichier .AppImage."
+        echo "→ Ajoute le workflow GitHub fourni (extras/prism-build-linux.yml) au dépôt PRISM,"
+        echo "  pousse un tag (ex. v1.1.0) : GitHub construira l'AppImage tout seul."
+        echo "→ Ou copie un PRISM.AppImage ici et relance : pixelglass-get-prism /chemin/PRISM.AppImage"
+        exit 1
+    fi
+    say "Téléchargement : $url"
+    curl -fL --progress-bar -o "$APPS/PRISM.AppImage.part" "$url"
+    mv "$APPS/PRISM.AppImage.part" "$APPS/PRISM.AppImage"
+    chmod 755 "$APPS/PRISM.AppImage"
+fi
+
+# PRISM devient le lecteur vidéo par défaut
+types="video/mp4 video/x-matroska video/webm video/quicktime video/x-msvideo video/mpeg video/ogg video/x-flv video/3gpp video/x-ms-wmv video/mp2t"
+xdg-mime default prism.desktop $types 2>/dev/null || true
+update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+say "PRISM installé ✦ (SUPER+P, ou l'icône dans le dock)"

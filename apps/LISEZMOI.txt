@@ -1,0 +1,1 @@
+Pose ici un PRISM.AppImage (ou VOID.AppImage) avant de lancer install.sh : il sera installé automatiquement.

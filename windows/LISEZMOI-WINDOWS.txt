@@ -1,0 +1,43 @@
+PixelGlass — Assistant de dual-boot depuis Windows (SANS GitHub)
+================================================================
+
+POUR QUI : tu es sous Windows et tu veux installer PixelGlass À CÔTÉ de
+Windows (dual-boot), simplement, sans compte ni dépôt GitHub.
+
+CE QU'IL TE FAUT :
+  - une clé USB >= 4 Go  (pour Arch Linux — elle sera EFFACÉE)
+  - une 2e clé USB OU une carte SD, même petite (pour l'installateur — PAS effacée)
+
+COMMENT L'UTILISER :
+  1. Garde ensemble, dans le MÊME dossier :
+        Installer-PixelGlass-DualBoot.bat
+        pixelglass-dualboot.ps1
+        pixelglass\        (le dossier de l'installateur)
+  2. Double-clique  Installer-PixelGlass-DualBoot.bat  → accepte "administrateur".
+  3. Laisse-toi guider. Il va :
+       - vérifier UEFI / Secure Boot / BitLocker / la place,
+       - réduire Windows pour faire la place (SANS perte, réversible),
+       - couper le démarrage rapide,
+       - télécharger l'ISO OFFICIELLE d'Arch (archlinux.org) + Rufus,
+       - copier l'installateur sur ta 2e clé/SD (étiquette PIXELGLASS),
+       - lancer Rufus pour graver la clé Arch.
+  4. Redémarre sur la clé Arch (menu de boot : souvent F12). Les DEUX clés branchées.
+  5. Sur l'écran noir d'Arch, tape cette commande (clavier QWERTY à ce moment) :
+
+        loadkeys fr; mkdir -p /mnt2; mount -L PIXELGLASS /mnt2 && cd /mnt2/pixelglass && bash setup.sh
+
+  6. Choisis l'option 2 (Dual-boot). C'est fini : Windows intact, et un menu au
+     démarrage te laisse choisir PixelGlass ou Windows.
+
+POURQUOI 2 CLÉS ET PAS UNE SEULE ISO QUI FAIT TOUT ?
+  Une clé Arch déjà gravée ne peut pas recevoir l'installateur (elle est "scellée").
+  Pour tout avoir sur UNE seule clé bootable, il faut fabriquer une ISO sur mesure
+  — et fabriquer une ISO demande une machine Linux de build (c'est à ça que sert le
+  dépôt GitHub + GitHub Actions, voir INSTALLATION.md "Chemin B"). Ici, avec 2 clés,
+  tu n'as besoin de rien de tout ça : ISO officielle + installateur sur une 2e clé.
+
+IMPORTANT :
+  - Un programme Windows ne peut pas installer Linux "en direct" : l'install réelle
+    se fait après le reboot sur la clé. C'est normal, pas un bug.
+  - Si Secure Boot est activé, l'ISO ne démarre pas → désactive-le dans le BIOS.
+  - Teste d'abord en machine virtuelle si tu veux être tranquille.

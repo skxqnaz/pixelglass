@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=VOID
+GenericName=Navigateur web
+Comment=Le navigateur léger (VOID lite sur Chromium en attendant la version Linux)
+Exec=pixelglass-void %U
+Icon=void
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
+StartupWMClass=void
+Keywords=web;internet;navigateur;browser;

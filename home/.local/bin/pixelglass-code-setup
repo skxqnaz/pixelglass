@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# PixelGlass Code — prépare l'éditeur : thème PixelGlass, réglages, extension Claude Code.
+# Relançable sans risque (ne casse pas tes réglages : il ajoute juste le thème s'ils existent déjà).
+export PATH="$HOME/.local/bin:$PATH"
+D="$HOME/.local/share/pixelglass/vscode"
+CODE=$(command -v code || command -v codium || command -v code-oss) || { echo "Code - OSS n'est pas installé (sudo pacman -S code)"; exit 1; }
+case "$CODE" in *codium) CFG="$HOME/.config/VSCodium/User" ;; *) CFG="$HOME/.config/Code - OSS/User" ;; esac
+mkdir -p "$CFG"
+
+"$CODE" --install-extension "$D/pixelglass-theme.vsix" --force >/dev/null 2>&1 && echo "✓ thème PixelGlass"
+# Claude Code dans l'éditeur (Open VSX). Il lance un serveur MCP local « ide » auquel Claude se branche.
+if "$CODE" --install-extension anthropic.claude-code >/dev/null 2>&1; then
+    echo "✓ extension Claude Code"
+else
+    echo "! extension Claude Code pas installée (pas d'Internet ?). Relance : pixelglass-code-setup"
+fi
+
+if [ ! -s "$CFG/settings.json" ]; then
+    cp "$D/settings.json" "$CFG/settings.json"; echo "✓ réglages PixelGlass"
+else
+    python3 - "$CFG/settings.json" <<'PY' && echo "✓ thème activé dans tes réglages"
+import json, sys
+p = sys.argv[1]
+try:
+    s = json.load(open(p))
+except Exception:
+    sys.exit(1)          # réglages avec commentaires : on ne touche pas
+s["workbench.colorTheme"] = "PixelGlass"
+json.dump(s, open(p, "w"), indent=2, ensure_ascii=False)
+PY
+fi

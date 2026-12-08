@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# PixelGlass — le ciel pixel suit l'heure de la journée
+#   pixelglass-sky --daemon   boucle (lancée au démarrage)
+#   pixelglass-sky --next     passe à l'ambiance suivante (aube → jour → crépuscule → nuit)
+#   pixelglass-sky --auto     revient à l'ambiance automatique
+#   pixelglass-sky --set X    force dawn|day|dusk|night
+#   pixelglass-sky --regen    régénère les fonds à la résolution de l'écran
+#   pixelglass-sky --waybar   sortie JSON pour la barre
+DATA="$HOME/.local/share/pixelglass"
+WALLS="$DATA/walls"
+STATE="${XDG_RUNTIME_DIR:-/tmp}/pixelglass-sky"
+OVERRIDE="$HOME/.local/state/pixelglass/sky-override"
+PHASES=(dawn day dusk night)
+mkdir -p "$STATE" "$(dirname "$OVERRIDE")" "$WALLS"
+
+natural_phase() {
+    local h=$((10#$(date +%H)))
+    if   (( h >= 6  && h < 9  )); then echo dawn
+    elif (( h >= 9  && h < 18 )); then echo day
+    elif (( h >= 18 && h < 21 )); then echo dusk
+    else echo night; fi
+}
+
+# override = "phase naturelle au moment du choix" + "phase choisie" ; s'efface au changement suivant
+current_phase() {
+    local nat; nat=$(natural_phase)
+    if [ -f "$OVERRIDE" ]; then
+        read -r onat ochoice < "$OVERRIDE"
+        if [ "$onat" = "$nat" ] && [ -n "$ochoice" ]; then echo "$ochoice"; return; fi
+        rm -f "$OVERRIDE"
+    fi
+    echo "$nat"
+}
+
+screen_size() {
+    local s
+    s=$(hyprctl monitors -j 2>/dev/null | jq -r 'max_by(.width*.height) | "\(.width) \(.height)"' 2>/dev/null)
+    [ -n "$s" ] && [ "$s" != "null null" ] && echo "$s" || echo "1920 1080"
+}
+
+ensure_walls() {
+    local w h stamp
+    read -r w h < <(screen_size)
+    stamp="$WALLS/.size"
+    if [ ! -f "$WALLS/night.png" ] || [ "$(cat "$stamp" 2>/dev/null)" != "${w}x${h}" ]; then
+        if python3 "$DATA/wallgen.py" --width "$w" --height "$h" --out "$WALLS" >/dev/null 2>&1; then
+            echo "${w}x${h}" > "$stamp"
+        elif [ ! -f "$WALLS/night.png" ]; then
+            cp "$DATA/walls-fallback/"*.png "$WALLS/" 2>/dev/null
+        fi
+    fi
+}
+
+apply() {
+    local phase="$1" img="$WALLS/$1.png"
+    [ -f "$img" ] || ensure_walls
+    ln -sfn "$img" "$DATA/current.png"
+    echo "$phase" > "$STATE/phase"
+    local old; old=$(pgrep -x swaybg)
+    setsid -f swaybg -o '*' -m fill -i "$img" >/dev/null 2>&1 9>&-
+    if [ -n "$old" ]; then (sleep 0.6; kill $old 2>/dev/null) & fi
+    pkill -RTMIN+8 waybar 2>/dev/null
+}
+
+case "$1" in
+    --daemon)
+        exec 9>"$STATE/daemon.lock"
+        flock -n 9 || exit 0          # une seule instance
+        ensure_walls
+        last=""
+        while true; do
+            p=$(current_phase)
+            if [ "$p" != "$last" ] || ! pgrep -x swaybg >/dev/null; then
+                apply "$p"; last="$p"
+            fi
+            sleep 60
+        done ;;
+    --next)
+        cur=$(cat "$STATE/phase" 2>/dev/null || current_phase)
+        for i in "${!PHASES[@]}"; do [ "${PHASES[$i]}" = "$cur" ] && idx=$i; done
+        nxt=${PHASES[$(( (${idx:-0} + 1) % 4 ))]}
+        echo "$(natural_phase) $nxt" > "$OVERRIDE"
+        apply "$nxt" ;;
+    --set)
+        case "$2" in dawn|day|dusk|night) ;; *) echo "dawn|day|dusk|night"; exit 1;; esac
+        echo "$(natural_phase) $2" > "$OVERRIDE"
+        apply "$2" ;;
+    --auto)
+        rm -f "$OVERRIDE"
+        apply "$(natural_phase)" ;;
+    --regen)
+        rm -f "$WALLS/.size"; ensure_walls; apply "$(current_phase)" ;;
+    --waybar)
+        p=$(cat "$STATE/phase" 2>/dev/null || current_phase)
+        case "$p" in
+            dawn) t="Aube" ;; day) t="Jour" ;; dusk) t="Crépuscule" ;; *) t="Nuit" ;;
+        esac
+        extra=""; [ -f "$OVERRIDE" ] && extra=" (manuel — clic droit : auto)"
+        printf '{"text":"%s","alt":"%s","class":"%s","tooltip":"Ciel : %s%s\\nClic : ambiance suivante"}\n' "$p" "$p" "$p" "$t" "$extra" ;;
+    *)
+        sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac

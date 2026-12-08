@@ -1,0 +1,47 @@
+name: Build ISO (PixelGlass)
+
+# Construit l'ISO bootable PixelGlass.
+#  - sur un tag v*  → publie l'ISO dans une release
+#  - lancement manuel (workflow_dispatch) → dépose l'ISO en artefact téléchargeable
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged        # mkarchiso a besoin des loop devices / mount
+    steps:
+      - name: Dépendances (archiso)
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm --needed archiso git
+
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Construire l'ISO (même script qu'en local)
+        run: |
+          set -eux
+          bash build-iso-local.sh /tmp/out
+          ls -lh /tmp/out
+
+      - name: Ajouter à la release (si tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: /tmp/out/*.iso
+
+      - name: Déposer en artefact (lancement manuel)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixelglass-iso
+          path: /tmp/out/*.iso
+          if-no-files-found: error

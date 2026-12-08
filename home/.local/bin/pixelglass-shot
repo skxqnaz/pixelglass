@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# PixelGlass — captures d'écran : screen | area | window
+# Enregistre dans ~/Images/Captures (ou équivalent) et copie dans le presse-papiers.
+DIR="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Images")/Captures"
+mkdir -p "$DIR"
+FILE="$DIR/capture_$(date +%Y-%m-%d_%H-%M-%S).png"
+
+case "${1:-screen}" in
+    area)
+        geo=$(slurp -b '#140f2655' -c '#ff7b9cff' -s '#ff7b9c22' -w 2) || exit 0
+        grim -g "$geo" "$FILE" ;;
+    window)
+        geo=$(hyprctl activewindow -j | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
+        grim -g "$geo" "$FILE" ;;
+    *)
+        grim "$FILE" ;;
+esac || exit 1
+
+wl-copy < "$FILE"
+act=$(notify-send -a PixelGlass -i "$FILE" -A open=Ouvrir -A folder=Dossier \
+      "Capture enregistrée ✦" "$(basename "$FILE") · copiée dans le presse-papiers")
+case "$act" in
+    open) xdg-open "$FILE" ;;
+    folder) thunar "$DIR" ;;
+esac

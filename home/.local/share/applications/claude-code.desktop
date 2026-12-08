@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Claude Code
+GenericName=Agent de code
+Comment=Claude Code dans un terminal (dossier ~/Projets)
+Exec=pixelglass-claude-code
+Icon=pixelglass-claude
+Terminal=false
+Categories=Development;
+StartupWMClass=pixelglass-claude-code
+Keywords=claude;code;ia;agent;dev;

@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "VOID · thème PixelGlass",
+  "version": "1.0.0",
+  "description": "Couleurs PixelGlass pour VOID lite.",
+  "theme": {
+    "colors": {
+      "frame": [20, 15, 38],
+      "frame_inactive": [20, 15, 38],
+      "frame_incognito": [11, 8, 23],
+      "toolbar": [33, 26, 59],
+      "tab_text": [255, 246, 234],
+      "tab_background_text": [169, 155, 184],
+      "tab_background_text_inactive": [138, 122, 154],
+      "bookmark_text": [255, 246, 234],
+      "toolbar_text": [255, 246, 234],
+      "toolbar_button_icon": [242, 160, 123],
+      "omnibox_background": [20, 15, 38],
+      "omnibox_text": [255, 246, 234],
+      "ntp_background": [20, 15, 38],
+      "ntp_text": [255, 246, 234],
+      "ntp_link": [242, 160, 123],
+      "button_background": [242, 160, 123]
+    },
+    "tints": { "buttons": [0.06, 0.75, 0.75] },
+    "properties": { "ntp_background_alignment": "bottom" }
+  }
+}

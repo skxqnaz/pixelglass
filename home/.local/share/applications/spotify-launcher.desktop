@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Spotify (lanceur brut)
+Exec=spotify-launcher %U
+NoDisplay=true

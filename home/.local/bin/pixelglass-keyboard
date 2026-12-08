@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# PixelGlass — clavier à l'écran (wvkbd), AZERTY, en verre et aux couleurs PixelGlass
+# Il reste caché et ne sort QUE quand tu touches un champ où on peut écrire, puis se range tout seul.
+#   pixelglass-keyboard start    lance (caché, mode automatique) — fait par le mode tablette
+#   pixelglass-keyboard toggle   affiche / masque (SUPER+K, bouton ⌨ de la barre)
+#   pixelglass-keyboard show|hide|stop
+BIN=$(command -v wvkbd-mobintl || echo "$HOME/.local/bin/wvkbd-mobintl")
+running() { pgrep -x wvkbd-mobintl >/dev/null; }
+
+start() {
+    running && return 0
+    [ -x "$BIN" ] || { notify-send -a PixelGlass "Clavier à l'écran absent" "Relance ./install.sh (il compile wvkbd)"; return 1; }
+    # hauteur ≈ 38 % de l'écran en portrait, 34 % en paysage
+    read -r W H < <(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused) | "\(.width/.scale|floor) \(.height/.scale|floor)"')
+    W=${W:-1920}; H=${H:-1080}
+    if [ "$W" -gt "$H" ]; then KH=$((H * 34 / 100)); else KH=$((H * 30 / 100)); fi
+    ARGS=(--hidden -H "$KH" -L "$KH" --fn "Departure Mono 16.5"
+          --bg 140f26 --fg 2a2150 --fg-sp 1b1530 --press f2a07b --press-sp ff7b9c
+          --swipe a98bff --swipe-sp a98bff --text fff6ea --text-sp f2a07b
+          -R 10)
+    # disposition AZERTY française (ajoutée par PixelGlass) si dispo
+    if "$BIN" --list-layers 2>&1 | grep -qx 'azerty'; then
+        ARGS+=(-l azerty,special --landscape-layers azerty,special)
+    fi
+    help=$("$BIN" --help 2>&1)
+    grep -q -- '--auto' <<<"$help"          && ARGS+=(--auto)            # s'ouvre quand un champ texte a le focus
+    grep -q -- '--corner-radius' <<<"$help" && ARGS+=(--corner-radius 20)
+    grep -q -- '--bg-alpha' <<<"$help"      && ARGS+=(--bg-alpha 150)    # plaque translucide (verre)
+    setsid -f "$BIN" "${ARGS[@]}" >/dev/null 2>&1
+    sleep 0.3
+}
+
+case "${1:-toggle}" in
+    start)  start ;;
+    stop)   pkill -x wvkbd-mobintl ;;
+    show)   start; pkill -USR2 -x wvkbd-mobintl ;;
+    hide)   pkill -USR1 -x wvkbd-mobintl ;;
+    toggle) if running; then pkill -RTMIN -x wvkbd-mobintl; else start && pkill -USR2 -x wvkbd-mobintl; fi ;;
+esac

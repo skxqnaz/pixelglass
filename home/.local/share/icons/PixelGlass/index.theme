@@ -1,0 +1,30 @@
+[Icon Theme]
+Name=PixelGlass
+Comment=Icônes pixel art PixelGlass
+Inherits=Papirus-Dark,Adwaita,hicolor
+Directories=24x24/apps,48x48/apps,72x72/apps,96x96/apps,192x192/apps
+
+[24x24/apps]
+Size=24
+Context=Applications
+Type=Fixed
+
+[48x48/apps]
+Size=48
+Context=Applications
+Type=Fixed
+
+[72x72/apps]
+Size=72
+Context=Applications
+Type=Fixed
+
+[96x96/apps]
+Size=96
+Context=Applications
+Type=Fixed
+
+[192x192/apps]
+Size=192
+Context=Applications
+Type=Fixed
